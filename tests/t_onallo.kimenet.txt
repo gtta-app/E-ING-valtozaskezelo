@@ -1,9 +1,0 @@
-ok   egyetlen modul: E-ING
-ok   azonosítók
-ok   önteszt: GML + vázrajz (['OK', 'EING OK (51 objektum, 0 hiba, XSD 2.8)'])
-ok   telepítő: modulválasztás nélkül
-ok   telepítő: alapértelmezett mappa (C:\Users\user\AppData\Local\Programs\EingValtozas)
-ok   eltávolítás: saját regisztrációs kulcs, megőrzött beállítások
-ok   nincs a teljes alkalmazásra utaló azonosító 
-ok   a közös fájlok egyeznek a teljes alkalmazással 
-HIBÁS LÉPÉSEK: nincs
