@@ -27,8 +27,8 @@ ell(MOD.EXE == "EingValtozas.exe" and MOD.IKON.endswith(".ico"), "azonosítók")
 r = subprocess.run([sys.executable, os.path.join(PROJ, "eing_app.py"), "--onteszt", str(TMP / "ot")],
                    capture_output=True, timeout=300, env=dict(os.environ, EING_ALLAPOT=str(TMP / "a.json")))
 ot = (TMP / "ot" / "onteszt.txt").read_text(encoding="utf-8") if (TMP / "ot" / "onteszt.txt").exists() else ""
-ell(ot.startswith("OK") and "EING OK" in ot and (TMP / "ot" / "eing_vazrajz_onteszt.pdf").exists(),
-    f"önteszt: GML + vázrajz ({ot.splitlines()[:2]})")
+ell(ot.startswith("OK") and "EING OK" in ot and "XLSX OK" in ot and (TMP / "ot" / "eing_vazrajz_onteszt.pdf").exists(),
+    f"önteszt: GML + vázrajz + Excel ({ot.splitlines()[:2]})")
 
 # ---- telepítő: nincs modulválasztó lap, az exe neve a sajátja
 import telepito as TP

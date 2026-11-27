@@ -2,6 +2,8 @@
 
 ## 1.0.1 – 2026.11.27
 
+- Javítás: az Excel-export (területkimutatás, jegyzőkönyv) a telepített programban is működik (az 1.0.0-ból
+  kimaradt a hozzá szükséges összetevő).
 - A kiadást a GitHub-munkafolyamat építi a nyilvános forrásból (tesztek, önteszt, telepítő, ellenőrzőösszeg).
 - A program és a telepítő Windows-verzióadatai: terméknév, verzió, szerző.
 - Leírás a telepítéskori Windows-figyelmeztetésről és a letöltött fájl ellenőrzéséről (README, útmutató).

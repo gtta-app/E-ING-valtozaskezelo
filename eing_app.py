@@ -299,8 +299,10 @@ def main():
             eh = [x for x in EC.ellenoriz(ea) if x.szint == "hiba"]
             ea.ment(str(ki / "eing_onteszt.gml"))
             EZ.keszit(ea, str(ki / "eing_vazrajz_onteszt.pdf"), {"keszito": "Önteszt", "valtozas": "Telekfelosztás"})
+            EZ.kimutatas_xlsx(ea, str(ki / "eing_kimutatas_onteszt.xlsx"), {"keszito": "Önteszt"})   # Excel-export
+            xl = (ki / "eing_kimutatas_onteszt.xlsx").stat().st_size
             uzenet = f"OK\nEING {'OK' if not eh else 'HIBA'} ({len(ea.objektumok)} objektum, {len(eh)} hiba, " \
-                     f"XSD {EA.S.VERZIO})"
+                     f"XSD {EA.S.VERZIO})\nXLSX {'OK' if xl > 1000 else 'HIBA'} ({xl} bájt)"
         except Exception:
             import traceback
             uzenet = "HIBA\n" + traceback.format_exc()

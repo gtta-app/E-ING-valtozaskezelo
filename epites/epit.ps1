@@ -26,13 +26,13 @@ python -m PyInstaller --noconfirm --clean --onedir --windowed --name EingValtoza
     --icon (Join-Path $munka "eing_valtozas.ico") --version-file (Join-Path $munka "verzio_program.txt") `
     --distpath (Join-Path $munka "dist") --workpath (Join-Path $munka "build") --specpath $munka `
     --paths $forras @tk `
-    --hidden-import ezdxf.xref --hidden-import lxml.etree --hidden-import lxml._elementpath `
+    --hidden-import ezdxf.xref --hidden-import openpyxl --hidden-import lxml.etree --hidden-import lxml._elementpath `
     --collect-submodules eing --hidden-import eing_lap --hidden-import urlap --hidden-import modulok `
     --hidden-import eltavolito --hidden-import sablonok --hidden-import logo --hidden-import frissites `
     --hidden-import sugo --hidden-import hibauzenet --hidden-import koordinata_olvaso --hidden-import ai_beallitas `
     --add-data "$forras\eing\eing_kodok.json;eing" --add-data "$forras\eing\sema;eing\sema" `
     --exclude-module pymupdf --exclude-module fitz --exclude-module onnxruntime --exclude-module matplotlib `
-    --exclude-module pypdfium2 --exclude-module openpyxl --exclude-module pytest --exclude-module IPython `
+    --exclude-module pypdfium2 --exclude-module pytest --exclude-module IPython `
     (Join-Path $forras "eing_app.py")
 if ($LASTEXITCODE -ne 0) { throw "A PyInstaller hibaval allt le." }
 Copy-Item (Join-Path $munka "eing_valtozas.ico") (Join-Path $munka "dist\EingValtozas")

@@ -6,5 +6,6 @@ ezdxf==1.4.5
 numpy==2.5.4
 fonttools==4.68.0
 pillow==13.0.0
+openpyxl==3.1.5
 # csak a tesztekhez (a vázrajz-PDF ellenőrzése); a programba nem kerül be (epit.ps1: --exclude-module pypdfium2)
 pypdfium2==5.15.2

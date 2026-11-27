@@ -37,7 +37,7 @@ python eing_app.py
 ```
 
 A forrásból futtatáshoz szükséges Python-csomagok (mind ingyenes, nyílt forrású): `lxml`, `shapely`, `ezdxf`,
-`pillow` (és ezek függőségei; pontos verziók: `epites/kovetelmenyek.txt`). Tesztek: `python tests/futtat.py`. Építés:
+`pillow`, `openpyxl` (és ezek függőségei; pontos verziók: `epites/kovetelmenyek.txt`). Tesztek: `python tests/futtat.py`. Építés:
 `epites/epit.ps1`, telepítő: `epites/telepito_epit.ps1`; a kiadásokat a GitHub-munkafolyamat építi
 (`.github/workflows/kiadas.yml`).
 
