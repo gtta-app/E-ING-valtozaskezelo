@@ -1,5 +1,11 @@
 # Változásnapló
 
+## 1.0.1 – 2026.11.27
+
+- A kiadást a GitHub-munkafolyamat építi a nyilvános forrásból (tesztek, önteszt, telepítő, ellenőrzőösszeg).
+- A program és a telepítő Windows-verzióadatai: terméknév, verzió, szerző.
+- Leírás a telepítéskori Windows-figyelmeztetésről és a letöltött fájl ellenőrzéséről (README, útmutató).
+
 ## 1.0.0 – 2026.11.27
 
 Első önálló kiadás: az E-ING változáskezelő a teljes Geodézia és Tervezés támogató alkalmazás E-ING moduljából készült
