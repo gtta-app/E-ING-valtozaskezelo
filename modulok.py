@@ -7,7 +7,7 @@ való összhang miatt maradt meg, mindig az egyetlen modult adja vissza."""
 import json, os, sys
 from pathlib import Path
 
-VERZIO = "1.0.1"
+VERZIO = "1.0.2"
 NEV = "E-ING változáskezelő"                       # a program neve
 NEV_SOROK = ("E-ING", "változáskezelő")             # két sorban (telepítő)
 AZONOSITO = "EingValtozas"                          # fájl- és mappanevekben (ékezet nélkül)

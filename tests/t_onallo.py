@@ -38,6 +38,31 @@ import eltavolito as EL
 ell(EL.REG_KULCS.endswith("\\EingValtozas") and EL.NEV == MOD.NEV and MOD.ALLAPOT_FAJL in EL.MEGORZENDO,
     "eltávolítás: saját regisztrációs kulcs, megőrzött beállítások")
 
+# ---- eltávolítás a Beállításokból (a gomb csak telepített példányon látszik; itt a művelet, kérdésekkel)
+os.environ["EING_ALLAPOT"] = str(TMP / "b.json")
+from tkinter import messagebox
+import eing_app as APP
+valasz = iter([True, False])                       # 1. eltávolítja? igen  2. megtartja az adatokat? nem
+messagebox.askyesno = lambda *a, **k: next(valasz)
+hivas = []
+app = APP.App()
+app.update()
+APP.App.telepitett = staticmethod(lambda: True)
+b = app.beallitasok()
+app.update()
+gomb = [w for w in b.winfo_children()[0].winfo_children()[0].winfo_children() if "text" in w.keys() and w.cget("text") == "Eltávolítás…"]
+ell(len(gomb) == 1, "Beállítások › Általános: „Eltávolítás…” gomb (telepített példányon)")
+ok = app.eltavolit(b, futtato=lambda arg, **kw: hivas.append(arg))
+ell(ok and hivas and hivas[0][1:] == ["--eltavolitas", "--csendes", "--adatokkal"], f"eltávolító indul ({hivas[0][1:] if hivas else '-'})")
+messagebox.askyesno = lambda *a, **k: False
+hivas.clear()
+ell(not APP.App.eltavolit(app, b, futtato=lambda arg, **kw: hivas.append(arg)) and not hivas, "Mégse: nem indul el")
+try:
+    app.update()
+    app.destroy()
+except Exception:
+    pass
+
 # ---- a teljes alkalmazás azonosítói ne maradjanak a saját fájlokban
 rossz = []
 for f in Path(PROJ).rglob("*"):

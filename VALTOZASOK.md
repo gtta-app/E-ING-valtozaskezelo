@@ -1,5 +1,10 @@
 # Változásnapló
 
+## 1.0.2 – 2026.11.27
+
+- Beállítások › Általános: „Eltávolítás…” gomb – a program a programból is eltávolítható (a saját adatok
+  megtarthatók).
+
 ## 1.0.1 – 2026.11.27
 
 - Javítás: az Excel-export (területkimutatás, jegyzőkönyv) a telepített programban is működik (az 1.0.0-ból

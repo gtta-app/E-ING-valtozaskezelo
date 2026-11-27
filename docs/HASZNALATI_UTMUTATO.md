@@ -45,6 +45,7 @@ megkerülni. Ilyenkor a gép kezelőjével kell egyeztetni.
 
 ### Eltávolítás
 
+A programban: **Beállítások › Általános › Eltávolítás…** (két kérdés után a program bezárul, és törlődik), vagy
 Windows Gépház › Alkalmazások › Telepített alkalmazások › „E-ING változáskezelő” › Eltávolítás. A
 beállítások alapból megmaradnak, és egy későbbi telepítés visszaveszi őket.
 
@@ -59,7 +60,7 @@ beállítások alapból megmaradnak, és egy későbbi telepítés visszaveszi �
 ## Beállítások
 
 - **Általános:** új változat keresése induláskor (naponta legfeljebb egyszer; kikapcsolható), „Frissítés keresése
-  most”, az adatmappa (beállítások, naplók) megnyitása.
+  most”, az adatmappa (beállítások, naplók) megnyitása, a program eltávolítása („Eltávolítás…”).
 - **AI-kapcsolatok (nem kötelező):** helyi modell (a gépen fut, semmi nem megy ki) vagy saját API-kulcsos felhős
   modell. AI nélkül a program minden funkciója működik; az AI csak javaslatot ad, a geometria és minden irat
   determinisztikus számítás.

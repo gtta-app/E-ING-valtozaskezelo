@@ -143,6 +143,11 @@ class App(tk.Tk):
         ttk.Label(g2, text=str(HERE)).pack(side="left")
         ttk.Button(g2, text="Megnyitás", command=lambda: os.startfile(str(HERE)) if os.name == "nt" else None).pack(
             side="left", padx=T.P(8))
+        if self.telepitett():                            # csak a telepítővel feltett példány távolítható el innen
+            ttk.Label(alt, text="A program eltávolítása erről a gépről (a Windows „Telepített alkalmazások” listájából "
+                                "is elérhető):", style="Muted.TLabel", wraplength=T.P(460), justify="left").pack(
+                anchor="w", pady=(T.P(16), 0))
+            ttk.Button(alt, text="Eltávolítás…", command=lambda: self.eltavolit(w)).pack(anchor="w", pady=(T.P(4), 0))
         ai = ttk.Frame(nb, padding=T.P(10))
         nb.add(ai, text="AI-kapcsolatok (nem kötelező)")
         AI.AiLap(ai, self).pack(fill="both", expand=True)
@@ -162,6 +167,27 @@ class App(tk.Tk):
         ma = min(w.winfo_reqheight(), self.winfo_screenheight() - 100)
         w.geometry(f"{sz}x{ma}+{max(0, self.winfo_rootx() + 40)}+{max(0, self.winfo_rooty() + 20)}")
         return w
+
+    # ---------------------------------------------------------------- eltávolítás
+    @staticmethod
+    def telepitett():
+        return getattr(sys, "frozen", False) and (PROG / "telepites.json").exists()
+
+    def eltavolit(self, szulo=None, futtato=None):
+        """Előbb itt kérdez (Mégse esetén a program nyitva marad), majd a program bezárul, és az eltávolító (ugyanez
+        az exe --eltavolitas kapcsolóval) a kilépés után töröl. Vissza: elindult-e."""
+        szulo = szulo or self
+        if not messagebox.askyesno("Eltávolítás", f"Eltávolítja a programot erről a gépről?\n\n{modulok.NEV}",
+                                   icon="warning", parent=szulo):
+            return False
+        tart = messagebox.askyesno("Eltávolítás", "Megtartja a saját adatait (beállítások, naplók, kulcsok)?\n"
+                                   "Egy későbbi telepítés visszaveszi őket.", parent=szulo)
+        import subprocess
+        (futtato or subprocess.Popen)([sys.executable, "--eltavolitas", "--csendes"] + ([] if tart else ["--adatokkal"]),
+                                      close_fds=True)
+        self._ment()
+        self.after(200, self.destroy)
+        return True
 
     # ---------------------------------------------------------------- frissítés
     def frissites_keres(self, kezi=True, kesz=None):
