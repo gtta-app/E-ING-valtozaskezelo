@@ -60,7 +60,7 @@ jobs:
           Start-Process "$env:MUNKA\dist\EingValtozas\EingValtozas.exe" -ArgumentList "--onteszt", "$env:MUNKA\onteszt" -Wait
           $o = Get-Content "$env:MUNKA\onteszt\onteszt.txt" -Raw
           $o
-          if (-not $o.StartsWith("OK") -or $o -match "HIBA") { throw "Az önteszt nem sikerült." }
+          if (-not $o.StartsWith("OK") -or $o -cmatch "HIBA") { throw "Az önteszt nem sikerült." }
 
       - name: A program feltöltése aláírásra
         id: program
