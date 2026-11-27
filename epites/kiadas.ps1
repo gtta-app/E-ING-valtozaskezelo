@@ -2,7 +2,7 @@
 # Futtatas (a tarolo mappajaban):  powershell -ExecutionPolicy Bypass -File epites\kiadas.ps1 [-ElsoKiadas] [-Proba]
 #
 # Elotte: a modulok.py VERZIO erteke legyen az uj verzio, es a VALTOZASOK.md tetejen legyen a hozza tartozo szakasz
-# ("## <verzio> – <datum>"). A taroloban minden legyen commitolva.
+# ("## <verzio> - <datum>"). A taroloban minden legyen commitolva.
 #   -ElsoKiadas : a tarolo letrehozasa a GitHubon (egyszer kell).
 #   -Proba      : mindent elokeszit, de semmit nem tolt fel.
 param([switch]$ElsoKiadas, [switch]$Proba)
@@ -12,8 +12,8 @@ $gh = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages\GitHub.cli_Microsof
 if (-not (Test-Path $gh)) { $gh = (Get-Command gh -ErrorAction SilentlyContinue).Source }
 $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8          # a Python kimenete UTF-8
-$adat = python -c "import sys; sys.path.insert(0, r'$forras'); import modulok as M; print(M.VERZIO); print(M.FRISSITES_TAROLO); print(M.NEV)"
-$verzio, $tarolo, $nev = $adat[0].Trim(), $adat[1].Trim(), $adat[2].Trim()
+$adat = python -c "import sys; sys.path.insert(0, r'$forras'); import modulok as M; print(M.VERZIO); print(M.FRISSITES_TAROLO); print(M.NEV); print(M.TAROLO_LEIRAS)"
+$verzio, $tarolo, $nev, $leiras = $adat[0].Trim(), $adat[1].Trim(), $adat[2].Trim(), $adat[3].Trim()
 "Kiadas: $verzio  ->  $tarolo"
 
 # 1) ellenorzesek
@@ -40,7 +40,7 @@ if ($Proba) { "Proba: nincs feltoltes. Jegyzet:`n$jegyzet"; return }
 
 # 3) feltoltes
 if ($ElsoKiadas) {
-    & $gh repo create $tarolo --public --description "$nev – E-ING (FTTR) változási állomány szerkesztése CAD-rajzlapon (EUPL-1.2)" --source $forras --remote origin --push
+    & $gh repo create $tarolo --public --description $leiras --source $forras --remote origin --push
 } else {
     git -C $forras push origin HEAD
 }

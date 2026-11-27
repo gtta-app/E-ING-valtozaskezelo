@@ -15,6 +15,7 @@ EXE = f"{AZONOSITO}.exe"
 IKON = "eing_valtozas.ico"
 ALLAPOT_FAJL = "eing_app.json"                      # a beállítások és az utolsó munkamenet adatai
 FRISSITES_TAROLO = "gtta-app/E-ING-valtozaskezelo"   # a hivatalos kiadások tárolója
+TAROLO_LEIRAS = f"{NEV} – E-ING (FTTR) változási állomány szerkesztése CAD-rajzlapon (EUPL-1.2)"
 LEIRAS = ("E-ING (FTTR) változási állomány szerkesztése CAD-rajzlapon: földrészlet-felosztás és -összevonás, "
           "épület, alrészlet, ellenőrzés a szabvány szerint, változási vázrajz, adatigénylés, CAD-csere.")
 
