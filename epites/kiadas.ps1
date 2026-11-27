@@ -23,7 +23,11 @@ $valtozatlan = git -C $forras status --porcelain
 if ($valtozatlan) { throw "A taroloban commitolatlan valtozas van." }
 $jegyzet = (python (Join-Path $PSScriptRoot "jegyzet.py") $verzio) -join "`n"
 if (-not $jegyzet) { throw "A VALTOZASOK.md-ben nincs '## $verzio' szakasz." }
-if (& $gh release view "v$verzio" --repo $tarolo 2>$null) { throw "Mar van ilyen kiadas: v$verzio" }
+$ErrorActionPreference = "Continue"                             # a gh a stderr-re ir, ha nincs ilyen kiadas
+& $gh release view "v$verzio" --repo $tarolo *> $null
+$vanKiadas = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = "Stop"
+if ($vanKiadas) { throw "Mar van ilyen kiadas: v$verzio" }
 
 if (-not $Helyi) {
     if (-not (git -C $forras tag -l "v$verzio")) { git -C $forras tag "v$verzio" }
