@@ -9,7 +9,7 @@ ok   ellenőrzőösszeg nélkül nem tölt le
 ok   hibás válasz: OSError
 ok   hiányos kiadás: OSError
 ok   félbemaradt letöltés: a részfájl törölve
-ok   telepítő indítása (['--csendes', '--cel', 'C:\\Users\\user\\AppData\\Local\\Temp\\t_frissites_4v6qkhia\\prog', '--modulok', 'eing', '--varj', '14552', '--indit'])
+ok   telepítő indítása (['--csendes', '--cel', 'C:\\Users\\user\\AppData\\Local\\Temp\\t_frissites_yijllocw\\prog', '--modulok', 'eing', '--varj', '17416', '--indit'])
 ok   a korábbi parancsikon- és regisztráció-választás marad
 ok   telepítő: vár a kilépésre, telepít, újraindítja a programot
 ok   fejléc: frissítés gomb csak új változatnál

@@ -23,3 +23,7 @@ tests/eing_valodi/
 kiadas/
 modulok.json
 telepites.json
+
+# --- tesztek kimenetei
+tests/*.kimenet.txt
+tests/utolso_futas.json

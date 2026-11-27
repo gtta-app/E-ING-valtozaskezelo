@@ -2,24 +2,30 @@
 # Futtatas:  powershell -ExecutionPolicy Bypass -File epites\epit.ps1 [-CsakEpites]
 # Eredmeny:  %LOCALAPPDATA%\Programs\EingValtozas\EingValtozas.exe  +  parancsikon az Asztalon es a Start menuben.
 # -CsakEpites: csak a PyInstaller-epites (a telepitocsomaghoz, lasd telepito_epit.ps1); a kesz mappa: %TEMP%\eing_epites\dist\EingValtozas
-param([switch]$CsakEpites)
+param([switch]$CsakEpites, [string]$Munka = (Join-Path $env:TEMP "eing_epites"))
 $ErrorActionPreference = "Stop"
 $forras  = Split-Path $PSScriptRoot -Parent
-$munka   = Join-Path $env:TEMP "eing_epites"
+$munka   = $Munka
 $cel     = Join-Path $env:LOCALAPPDATA "Programs\EingValtozas"
-$conda   = Split-Path (Get-Command python).Source -Parent        # a Tcl/Tk DLL-ek innen jonnek (conda elrendezes)
+$pyMappa = Split-Path (Get-Command python).Source -Parent
 $env:EZDXF_DISABLE_C_EXT = "1"; $env:PYTHONIOENCODING = "utf-8"
-$env:PATH = "$conda\Library\bin;$env:PATH"                      # hogy a csomagolo megtalalja a conda DLL-jeit
+# conda elrendezes (helyi gep): a Tcl/Tk DLL-ek a Library\bin-ben vannak, ezeket kezzel kell megadni; a python.org-os
+# Pythonnal (GitHub-epites) a PyInstaller maga megtalalja oket
+$tk = @()
+if (Test-Path "$pyMappa\Library\bin\tk86t.dll") {
+    $env:PATH = "$pyMappa\Library\bin;$env:PATH"
+    $tk = @("--add-binary", "$pyMappa\Library\bin\tcl86t.dll;.", "--add-binary", "$pyMappa\Library\bin\tk86t.dll;.")
+}
 $ErrorActionPreference = "Continue"                             # a PyInstaller a stderr-re naploz; ez nem hiba
 
 New-Item -ItemType Directory -Force $munka | Out-Null
 python (Join-Path $PSScriptRoot "ikon.py") (Join-Path $munka "eing_valtozas.ico")
+python (Join-Path $PSScriptRoot "verzio_info.py") (Join-Path $munka "verzio_program.txt") program
 
 python -m PyInstaller --noconfirm --clean --onedir --windowed --name EingValtozas --log-level WARN `
-    --icon (Join-Path $munka "eing_valtozas.ico") `
+    --icon (Join-Path $munka "eing_valtozas.ico") --version-file (Join-Path $munka "verzio_program.txt") `
     --distpath (Join-Path $munka "dist") --workpath (Join-Path $munka "build") --specpath $munka `
-    --paths $forras `
-    --add-binary "$conda\Library\bin\tcl86t.dll;." --add-binary "$conda\Library\bin\tk86t.dll;." `
+    --paths $forras @tk `
     --hidden-import ezdxf.xref --hidden-import lxml.etree --hidden-import lxml._elementpath `
     --collect-submodules eing --hidden-import eing_lap --hidden-import urlap --hidden-import modulok `
     --hidden-import eltavolito --hidden-import sablonok --hidden-import logo --hidden-import frissites `

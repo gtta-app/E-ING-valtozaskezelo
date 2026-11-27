@@ -14,7 +14,38 @@ területkimutatással, adatigénylés és CAD-csere – CAD-jellegű rajzlapon.
 Indításkor rögtön az E-ING munkafelület nyílik meg. Egy adatszolgáltatás (GML) közvetlenül is megnyitható:
 húzza a fájlt a program ikonjára, vagy parancssorból: `EingValtozas.exe adatszolgaltatas.gml`.
 
-Eltávolítás: Windows Gépház › Alkalmazások › Telepített alkalmazások › „E-ING változáskezelő” › Eltávolítás. A
+### SmartScreen-figyelmeztetés
+
+A telepítő nincs kódaláírással ellátva, ezért a böngészőből letöltött telepítő első indításakor a Windows SmartScreen
+figyelmeztethet („A Windows megvédte a számítógépet”). Ez nem hibát jelent, csak azt, hogy a fájlnak nincs aláírása.
+Ilyenkor:
+
+1. Kattintson a „További információ” feliratra.
+2. Ellenőrizze, hogy a fájl neve `EingValtozas_telepito_<verzió>.exe`.
+3. Kattintson a „Futtatás mindenképp” gombra.
+
+A fájl sértetlensége ellenőrizhető: a kiadási oldalon a telepítő mellett ott az ellenőrzőösszeg
+(`…exe.sha256`). PowerShellben:
+
+```powershell
+Get-FileHash .\EingValtozas_telepito_<verzió>.exe -Algorithm SHA256
+```
+
+A kiírt érték egyezzen a `.sha256` fájlban lévővel.
+
+A programon belüli frissítés (Frissítés most) ezt a figyelmeztetést nem váltja ki: a program maga tölti le és
+ellenőrzi a telepítőt (ellenőrzőösszeggel), majd elindítja.
+
+Ha a gépen be van kapcsolva az **Intelligens alkalmazásvezérlés** (Windows-biztonság › Alkalmazás- és
+böngészővezérlés), az aláírás nélküli programot a Windows nem engedi elindítani, és ezt a figyelmeztetésből sem lehet
+megkerülni. Ilyenkor a gép kezelőjével kell egyeztetni.
+
+> **Tipp:** Csak megbízható helyről (a hivatalos kiadási oldalról vagy a munkahelyi rendszergazdától) kapott telepítőt
+> futtasson.
+
+### Eltávolítás
+
+Windows Gépház › Alkalmazások › Telepített alkalmazások › „E-ING változáskezelő” › Eltávolítás. A
 beállítások alapból megmaradnak, és egy későbbi telepítés visszaveszi őket.
 
 ## Az ablak felső sávja

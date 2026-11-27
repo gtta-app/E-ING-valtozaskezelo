@@ -15,6 +15,7 @@ szabadon használható és terjeszthető; a feltétel a licencszövegek és szer
 | Shapely | BSD-3-Clause | E-ING geometria (felosztás, egyesítés, metszetek) |
 | GEOS (a Shapely része) | **LGPL-2.1** – dinamikusan csatolt DLL, kicserélhető; forrása: <https://libgeos.org> | geometriai műveletek |
 | numpy | BSD-3-Clause (és 0BSD, MIT, Zlib, CC0 részek) | a Shapely és az ezdxf függősége |
+| Pillow | MIT-CMU (HPND) | képek (raszteres háttér, képexport), a program ikonja |
 | ezdxf | MIT | DXF olvasás és írás (CAD-csere, adatigénylés) |
 | fontTools | MIT | az ezdxf függősége; betűkészlet-részhalmaz a vázrajz PDF-be |
 | pyparsing, typing_extensions | MIT, PSF | az ezdxf függőségei |
