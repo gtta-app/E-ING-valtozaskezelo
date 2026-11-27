@@ -55,6 +55,9 @@ def futtat(nevek):
                 f.write(ki)
             eredmeny.append((nev, "OK" if jo else "HIBA", mp, ok[:160]))
             print(f"{'✓' if jo else '✗'} {nev:<18} {mp:6.1f} s  {'' if jo else ok[:120]}", flush=True)
+            if not jo and os.environ.get("CI"):           # a GitHub-építésben a hiba részletei a naplóba
+                print("
+".join("    | " + x for x in ki.splitlines()[-25:]), flush=True)
     db = {k: sum(1 for e in eredmeny if e[1] == k) for k in ("OK", "HIBA", "KIHAGYVA")}
     print(f"\nÖsszesen: {db['OK']} rendben, {db['HIBA']} hibás, {db['KIHAGYVA']} kihagyva "
           f"(a kimenetek: tests\\<név>.kimenet.txt)")
