@@ -33,7 +33,9 @@ if (-not $Helyi) {
     if (-not (git -C $forras tag -l "v$verzio")) { git -C $forras tag "v$verzio" }
     if ($Proba) { "Proba: nincs feltoltes. Jegyzet:`n$jegyzet"; return }
     git -C $forras push origin HEAD
+    if ($LASTEXITCODE -ne 0) { throw "A feltoltes nem sikerult (lasd fent). Ha a hiba szerint hianyzik a workflow jog: gh auth refresh -s workflow" }
     git -C $forras push origin "v$verzio"
+    if ($LASTEXITCODE -ne 0) { throw "A feltoltes nem sikerult (lasd fent). Ha a hiba szerint hianyzik a workflow jog: gh auth refresh -s workflow" }
     "A kiadast a GitHub munkafolyamata kesziti: https://github.com/$tarolo/actions"
     "Alairas eseten a SignPath-on jova kell hagyni a keresest; utana: https://github.com/$tarolo/releases/tag/v$verzio"
     return
@@ -54,7 +56,9 @@ if (-not (Test-Path $utmutato)) { throw "Nem keszult el a HTML-utmutato." }
 if (-not (git -C $forras tag -l "v$verzio")) { git -C $forras tag "v$verzio" }
 if ($Proba) { "Proba: nincs feltoltes. Jegyzet:`n$jegyzet"; return }
 git -C $forras push origin HEAD
+if ($LASTEXITCODE -ne 0) { throw "A feltoltes nem sikerult (lasd fent). Ha a hiba szerint hianyzik a workflow jog: gh auth refresh -s workflow" }
 git -C $forras push origin "v$verzio"
+if ($LASTEXITCODE -ne 0) { throw "A feltoltes nem sikerult (lasd fent). Ha a hiba szerint hianyzik a workflow jog: gh auth refresh -s workflow" }
 $jegyzetFajl = Join-Path $env:TEMP "eing_jegyzet.md"
 [IO.File]::WriteAllText($jegyzetFajl, "$jegyzet`n`nSHA256: $sha")
 & $gh release create "v$verzio" $telepito $shaFajl $utmutato --repo $tarolo --title "$nev $verzio" --notes-file $jegyzetFajl
