@@ -1,0 +1,25 @@
+# --- Python, építés
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+
+# --- felhasználói állapot, naplók, titkok (gépenként más; nem tartozik a forráshoz)
+eing_app.json
+ai_naplo.jsonl
+*.log
+adat_mappa.txt
+api_kulcs.bin
+
+# --- E-ING: a hivatalos szabványleírás csomagja (letöltési hely: docs/HASZNALATI_UTMUTATO.md, Források) és a próbafájlok
+eing_forras/szabvany_*/
+eing_forras/*.gml
+tests/eing_valodi/
+*.dwg
+*.zip
+
+# --- telepítő: kiadott exe-k, telepítési nyilvántartás
+kiadas/
+modulok.json
+telepites.json

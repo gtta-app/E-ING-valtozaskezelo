@@ -1,0 +1,484 @@
+# E-ING változáskezelő – használati útmutató
+
+Az E-ING változáskezelő önálló, ingyenes Windows-program az E-ING (FTTR) változási állomány elkészítéséhez:
+földrészlet-felosztás és -összevonás, határrendezés, épület, alrészlet, ellenőrzés a szabvány szerint, változási vázrajz
+területkimutatással, adatigénylés és CAD-csere – CAD-jellegű rajzlapon.
+
+## Telepítés és indítás
+
+1. Töltse le a legújabb telepítőt (`EingValtozas_telepito_<verzió>.exe`) a program kiadási oldaláról, és futtassa.
+   Rendszergazdai jog nem kell; a program alapból a `%LOCALAPPDATA%\Programs\EingValtozas` mappába kerül.
+2. A telepítő parancsikont tesz az Asztalra és a Start menübe („E-ING változáskezelő”).
+3. A programhoz semmit nem kell külön letölteni vagy telepíteni.
+
+Indításkor rögtön az E-ING munkafelület nyílik meg. Egy adatszolgáltatás (GML) közvetlenül is megnyitható:
+húzza a fájlt a program ikonjára, vagy parancssorból: `EingValtozas.exe adatszolgaltatas.gml`.
+
+Eltávolítás: Windows Gépház › Alkalmazások › Telepített alkalmazások › „E-ING változáskezelő” › Eltávolítás. A
+beállítások alapból megmaradnak, és egy későbbi telepítés visszaveszi őket.
+
+## Az ablak felső sávja
+
+- **Súgó** – ez az útmutató, a böngészőben.
+- **Beállítások** – frissítéskeresés, adatmappa, AI-kapcsolatok (nem kötelező), névjegy.
+- **Téma** – világos / sötét megjelenés.
+- Ha új változat érhető el, a sávban **„Új változat … – frissítés”** gomb jelenik meg. A frissítés csak jóváhagyás
+  után töltődik le; a letöltött telepítő ellenőrzőösszegét a program ellenőrzi, a saját beállítások megmaradnak.
+
+## Beállítások
+
+- **Általános:** új változat keresése induláskor (naponta legfeljebb egyszer; kikapcsolható), „Frissítés keresése
+  most”, az adatmappa (beállítások, naplók) megnyitása.
+- **AI-kapcsolatok (nem kötelező):** helyi modell (a gépen fut, semmi nem megy ki) vagy saját API-kulcsos felhős
+  modell. AI nélkül a program minden funkciója működik; az AI csak javaslatot ad, a geometria és minden irat
+  determinisztikus számítás.
+- **Névjegy:** verzió, licenc, kiadási oldal.
+
+A program semmilyen adatot nem küld ki a gépről, kivéve a frissítéskeresést (a kiadási oldal lekérdezése) és – ha Ön
+kifejezetten bekapcsolja – a felhős AI-t.
+
+## Az E-ING munkafelület
+
+### Mire való?
+
+Az E-ING változáskezelő az ingatlan-nyilvántartás új informatikai rendszeréhez (E-ING, földmérési szakmodul: FTTR)
+készít változási állományt (GML) és változási vázrajzot területkimutatással. A kiindulás az FTTR-ből kapott
+adatszolgáltatás (GML). A kimenet a változási GML, amelyet az E-ING felületén kell feltölteni.
+
+> **Figyelem – felelősség:** A program a földmérő munkáját segíti. A változási állomány és a vázrajz szakmai
+> tartalmáért, valamint a jogszabályoknak való megfelelésért **a vázrajzot aláíró földmérő felel**. A vizsgálat és a
+> záradékolás az ingatlanügyi hatóság feladata. A végső ellenőrzést az FTTR végzi; a program ellenőrzései a hibák
+> többségét már leadás előtt jelzik, de nem helyettesítik ezt.
+
+### A képernyő
+
+- **Fent:** a menüsor, a fájlsor („Nincs megnyitott állomány – Fájl › Megnyitás (Ctrl+O)”, illetve a fájl neve, a
+  földrészletek és objektumok száma, a munkaterület) és a munkafolyamat lépései.
+- **Bal oldal:** „VÁLTOZÁS” – a változástípus választógombjai, a típus rövid súgója, a típushoz tartozó mezők, alul a
+  „Végrehajtás”, „Visszavonás” és „Ellenőrzés” gomb, legalul a kijelölés („Kijelölve: 102, 103 …”).
+- **Jobb oldal fent:** a rajzlap (CAD-szerű szerkesztő).
+- **Jobb oldal lent:** fülek:
+  - „Ellenőrzés” – Szint (HIBA / figyelmeztetés / megjegyzés), Kód, Üzenet; a fül címe a hibák számát mutatja
+    („Ellenőrzés (N hiba, M figyelm.)” vagy „Ellenőrzés (rendben)”). Egy sorra kattintva a rajz a hibás helyre ugrik.
+  - „Változások” – Állapot (új / módosított / törölt), Objektum, Hrsz, Felirat, Terület (m²).
+  - „Területszámítás” – Hrsz, Számított (m²), Előzetes (E), Javítás (J), Végleges (V).
+  - „Napló” – a műveletek, lekérdezések és szöveges eredmények.
+
+### A munkafolyamat lépései
+
+A jobb felső sávon: **1 Megnyitás › 2 Változás › 3 Ellenőrzés › 4 Mentés**. A kész lépés zöld pipát (✓) kap, az aktuális
+ki van emelve. A lépésre kattintva: „Megnyitás” – fájl megnyitása, „Ellenőrzés” – ellenőrzés futtatása, „Mentés” –
+változási GML mentése. A „Mentés” akkor lesz aktuális, ha volt változás, az ellenőrzés a legutóbbi változás után futott,
+és nincs hiba szintű tétel.
+
+### Menük
+
+| Menü | Menüpontok |
+|---|---|
+| Fájl | „Megnyitás…” (Ctrl+O), „Próbaállomány”, „Változási GML mentése…” (Ctrl+S), „DXF export (CAD-hez)…”, „Rajzelemek DXF-ből…”, „Koordinátajegyzék betöltése…”, „Új pontok koordinátajegyzéke…”, „Nyomtatás PDF-be…”, „Kép mentése (SVG, PNG)…”, „Rajz másolása a vágólapra” |
+| Szerkesztés | „Visszavonás” (Ctrl+Z), „Újra” (Ctrl+Y), „Kijelölt objektum adatai…”, „Segédrajz törlése” |
+| Nézet | „Teljes nézet”, „Rétegek…”, „Teljes képernyő” (F11), „Raszteres háttér betöltése…”, „Háttér halványítása / élesítése”, „Raszteres hátterek eltávolítása”, „Rajztípus: E-ING térkép”, „Rajztípus: változási vázrajz”, „Rajztípus: mérési vázlat” |
+| Terület | a telekalakítási változástípusok, „Osztás adott területre…”, „Jogi terület: ráosztás”, „Jogi terület: községi gyűjtő”, „Területszámítás táblázat”, „Területszámítási jegyzőkönyv (koordinátákból)…”, „Munkaterület: a kijelölt földrészletek”, „Munkaterület megszüntetése” |
+| Épület | „Új épület”, „Kijelölt épület törlése”, „Művelési ág, minőségi osztály”, töréspont mozgatása / beszúrása / törlése (parancssorban: TM, TB, TT) |
+| Ellenőrzés | „Ellenőrzés futtatása” (F9), „Következő hiba”, „Ellenőrzési beállítások…”, „Ellenőrző mérés (betöltött koordinátákból)…”, „Hibák magyarázata (szövegesen)” |
+| Vázrajz | „Változási vázrajz és területkimutatás…”, „Koordinátajegyzék (új és megszűnő pontok)…”, „Aranykorona-értékek (AK/ha)…”, „Érintett szomszédok (kiértesítéshez)…”, „Új határok méretezése”, „Ortogonális méretezés (a rajzolt alapvonalra)”, „Változás leírása (szövegesen)” |
+| E-ING | „Adatigénylés előkészítése…”, „E-ING megnyitása a böngészőben”, „Kapott adatszolgáltatás megnyitása (ZIP vagy GML)…”, „Letöltések figyelése (új adatszolgáltatás)” (be/ki), „Igénylések naplója…” |
+| Eszközök | „Szöveges parancs…”, „Pontok vonallá (pontszámokból)…” |
+
+### Munkamenet röviden
+
+1. **Megnyitás.** Fájl › „Megnyitás…” (Ctrl+O): válassza ki az FTTR-ből kapott GML-t. A program átveszi a fájl saját
+   szerkezetét (névterek, koordináta-írásmód, tizedesjegyek, koordinátasorrend), a régebbi sémájú állományt a
+   2.8-as sémához igazítja, és kijelöli az adatszolgáltatás tárgyát. Gyakorláshoz: Fájl › „Próbaállomány” (szintetikus,
+   nem hivatalos adatokkal).
+2. **Változástípus.** Válassza ki a bal oldalon.
+3. **Kijelölés és rajzolás.** Jelölje ki a földrészlet(ek)et vagy épületet a rajzon, és rajzolja meg a segédrajzon a
+   vágóvonalat, új határvonalat vagy épületkontúrt (lásd: Rajzlap).
+4. **Végrehajtás.** Töltse ki a típus mezőit, és kattintson a „Végrehajtás” gombra. Minden lépés visszavonható.
+5. **Ellenőrzés** (F9). Javítsa a hibákat; a „Következő hiba” végiglépteti őket.
+6. **Mentés.** Fájl › „Változási GML mentése…” (Ctrl+S) – alapból `<név>_valtozas.gml`. Ha az ellenőrzés hibát talál, a
+   program rákérdez: „Mented így is?”
+7. **Vázrajz.** Vázrajz › „Változási vázrajz és területkimutatás…”.
+8. A változási GML-t töltse fel az E-ING felületén.
+
+### Változástípusok
+
+| Változástípus | Ami kell hozzá |
+|---|---|
+| Telekfelosztás | pontosan egy kijelölt földrészlet és legalább egy vágóvonal (a végei lógjanak túl a határon); „Új hrsz-ek (vesszővel; üresen: javaslat)” – üresen 102 → 102/1, 102/2 … |
+| Telekegyesítés | legalább két kijelölt földrészlet; az elsőként kijelölt marad meg |
+| Telekhatár-rendezés | legalább két földrészlet és az új határvonal |
+| Telekcsoport-újraosztás | legalább két földrészlet, az új határvonalak és kötelezően az új hrsz-ek (északról délre, nyugatról keletre sorrendben) |
+| Kisajátítás (telekfelosztás-jellegű) | mint a telekfelosztás |
+| Osztatlan közös tulajdon megszüntetése (telekfelosztás-jellegű) | mint a telekfelosztás |
+| Fttv. 14. § (8) szerinti kitűzés (határrendezés-jellegű) | mint a telekhatár-rendezés |
+| Épület felvétele / módosítása / törlése | „Épület fajtája” (legördülő lista); minden zárt segédrajz-alakzatból (sokszög, téglalap, zárt vonal, kör) egy épület lesz; „Kijelölt épület törlése” gomb |
+| Művelési ág, minőségi osztály változása | egy földrészlet; „A rajzolt rész (vagy az egész)” és „A maradék rész” művelési ága és minőségi osztálya; az első zárt alakzat a részterület |
+
+Egy változási állományban egy telekalakítási típus kezelhető. A végrehajtás után a felhasznált segédvonalak eltűnnek.
+Vonalforrás: a kijelölt segédrajz-vonalak, ha van ilyen, különben minden látható vonal.
+
+A végrehajtás a GML szerkesztési szabályai szerint jár el: az új objektum azonosító (GEOBJ_ID) nélkül jön létre, a
+módosított megtartja, a törölt kimarad; az alrészletek és minőségi osztályok újraképződnek (a 0,5 m² alatti darab a
+legnagyobb szomszédhoz kerül); a területek egész m²-re kerekítve, egyező összegekkel; az épületek a befogadó
+földrészlethez kerülnek és újraszámozódnak; a hiányzó töréspontokba új részletpont kerül a következő szabad pontszámmal.
+
+#### Osztás adott területre vagy egyenlő részekre
+
+Terület › „Osztás adott területre…” (pontosan egy kijelölt földrészlettel):
+
+1. Adja meg a „Levágandó terület (m²)” értéket, **vagy** az „egyenlő részek száma” értéket (2–50).
+2. „Vágóvonal”: „párhuzamos eltolás” vagy „forgatás egy pont körül” (forgatásnál az alapoldal első pontja a forgáspont).
+3. „Alapoldal”: „utcafronttal”, „északi oldallal”, „déli oldallal”, „keleti oldallal”, „nyugati oldallal” vagy „a
+   rajzolt két ponttal”.
+4. „Vágóvonal számítása”: a program megrajzolja a vágóvonalat, és a típust Telekfelosztásra állítja.
+5. Ellenőrizze a rajzon, majd kattintson a „Végrehajtás” gombra.
+
+### Rajzlap
+
+A rajzlapon két rajz van:
+
+- **az E-ING állomány objektumai** (földrészlet, alrészlet, épület, pontok) – ezeket csak a változástípusok és a
+  töréspont-parancsok módosítják, az E-ING szabályai szerint;
+- **a segédrajz** (vonal, törtvonal, sokszög, téglalap, kör, ív, pont, szöveg, méret) – szabadon szerkeszthető. A
+  változástípusok ebből dolgoznak: a vonal a vágó- vagy határvonal, a zárt alakzat az új épület vagy részterület.
+
+Színek: zöld az új, narancs a módosított, piros szaggatott a megszűnő objektum; a kijelölés kiemelő színnel látszik.
+
+#### Szalag és parancsok
+
+A parancsok a szalag füleiről (Rajzolás, Módosítás, E-ING, Lekérdezés, Nézet) vagy a parancssorból indíthatók, magyar
+névvel vagy a CAD-programokban megszokott rövidítéssel (kis- és nagybetű mindegy).
+
+| Parancs | Rövidítések | Használat |
+|---|---|---|
+| Vonal | `L`, `LINE`, `VONAL` | pontok egymás után; `c` / `z` / `zár`: zárás, `u` / `vissza` (vagy Backspace): utolsó pont vissza |
+| Törtvonal | `PL`, `PLINE`, `TÖRTVONAL` | mint a vonal |
+| Sokszög | `POL`, `POLYGON`, `SOKSZÖG` | pontok, Enter: zárás |
+| Téglalap | `REC`, `RECTANG`, `TÉGLALAP` | két sarokpont |
+| Kör | `C`, `CIRCLE`, `KÖR` | középpont, majd sugár vagy pont; `3p`: három ponton át |
+| Ív | `A`, `ARC`, `ÍV` | három pont |
+| Pont | `PO`, `POINT`, `PONT` | S1, S2… néven jön létre; ez a név pontszámként is használható |
+| Szöveg | `T`, `DT`, `TEXT`, `MTEXT`, `SZÖVEG` | beszúrási pont, betűmagasság (alapból 1 m) vagy irányt adó pont, majd a felirat |
+| Méret | `DIM`, `DAL`, `MÉRET` | két pont, majd a méretvonal helye (MERET rétegre) |
+| Töröl | `E`, `ERASE`, `TÖRÖL` (Del) | segédrajz-elem vagy épület; földrészlet nem törölhető |
+| Mozgat | `M`, `MOVE`, `MOZGAT` | alappont, célpont |
+| Másol | `CO`, `CP`, `COPY`, `MÁSOL` | az E-ING objektum körvonalát is a segédrajzba másolja |
+| Forgat | `RO`, `ROTATE`, `FORGAT` | középpont, majd szög (+ az óramutatóval ellentétes; fok-perc-mperc is) vagy pont |
+| Tükröz | `MI`, `MIRROR`, `TÜKRÖZ` | két tengelypont; Enter: az eredeti marad, `t`: törlés |
+| Lépték | `SC`, `SCALE`, `LÉPTÉK` | alappont, tényező |
+| Eltol (párhuzamos) | `O`, `OFFSET`, `ELTOL` | távolság, objektum, oldal |
+| Vág | `TR`, `TRIM`, `VÁG` | kattintás a levágandó részre (vágóél minden objektum és az E-ING határok) |
+| Hosszabbít | `EX`, `EXTEND`, `HOSSZABBÍT` | kattintás a vonal végéhez |
+| Letör (sarok) | `F`, `FILLET`, `LETÖR` | két vonal |
+| Felbont | `X`, `EXPLODE`, `FELBONT` | törtvonal szakaszokra |
+| Töréspont mozgatása | `TM` | a közös töréspont minden érintett földrészletben együtt változik (meglévő földrészletnél ez határrendezés) |
+| Töréspont beszúrása | `TB` | kattintás a határra |
+| Töréspont törlése | `TT` | kattintás a töréspontra |
+| Távolság | `DI`, `DIST`, `TÁVOLSÁG` | hossz, irányszög (fok-perc-mperc), dY, dX |
+| Terület | `AA`, `AREA`, `TERÜLET` | pontok körbe, Enter: eredmény; `o`: egy objektum területe |
+| Pont azonosítása | `ID` | „Y = … X = …” |
+| Lista | `LI`, `LIST`, `LISTA` | a részletek a Napló fülre kerülnek |
+| Ablakos nagyítás | `Z`, `ZOOM`, `ABLAK` | keret |
+| Teljes nézet | `ZE`, `TELJES` (Home) | |
+| Előző nézet | `ZP`, `ELŐZŐ` | legfeljebb 30 nézet vissza |
+| Rétegek | `LA`, `LAYER`, `RÉTEGEK` | |
+| Tulajdonságok | `PR`, `PROPERTIES` (Ctrl+1) | |
+| Nyomtatás PDF-be | `PLOT`, `PRINT`, `NYOMTAT` | lásd lent |
+| Visszavonás / újra | `U`, `UNDO` / `REDO`, `ÚJRA` | Ctrl+Z / Ctrl+Y |
+| Mind kijelölése | `ALL`, `MIND` | Ctrl+A |
+
+Az üres Enter, a szóköz és a (mozdulatlan) jobb kattintás befejezi a parancsot, illetve ha nincs futó parancs,
+megismétli az előzőt. Az Esc megszakítja a parancsot, parancs nélkül törli a kijelölést. A ↑ és ↓ nyíl a korábbi
+bevitelek között lapoz. A rajzlapon gépelt szöveg a parancssorba kerül.
+
+> **Tipp:** Ha egy beírt szó egyben pontnév is, parancs közben a pont élvez elsőbbséget.
+
+#### Pontbevitel a parancssorban
+
+| Bevitel | Jelentés |
+|---|---|
+| kattintás | pont az illesztéssel |
+| `102` vagy `p102` | pontszám: a betöltött koordinátajegyzék, a segédrajz S-pontjai és az állomány részletpontjai közül |
+| `Y X` | abszolút EOV-koordináta (X Y sorrendben is felismeri) |
+| `@dY dX` | relatív eltolás az előző ponthoz képest |
+| `@távolság<irányszög` | poláris: az irányszög északtól, az óramutató járásával; pl. `@25<45-30-15`, `@25<45 30 15` vagy `@25<45.5` |
+| `t5`, `5.0` vagy `5` | 5 m a kurzor irányában az előző ponttól |
+
+Tizedesvessző is elfogadott. Parancs nélkül beírt koordinátára a nézet odaugrik.
+
+#### Kijelölés
+
+- Kattintás: egy objektum (előbb a segédrajz, aztán épület, aztán földrészlet); Shift + kattintás: hozzáadás.
+- Keret balról jobbra: csak a teljesen benne lévők; jobbról balra (szaggatott keret): minden, amit érint.
+- Ctrl+A: minden látható segédrajz-elem; Esc: kijelölés törlése.
+- A kijelölés történhet a parancs előtt vagy után (utóbbinál Enter indítja a parancsot).
+- **Fogók:** a kijelölt segédrajz-elem négyzeteire kattintva a pont áthelyezhető (kattintással vagy beírt `@dY dX`,
+  koordináta). Zárolt rétegen nem működik.
+- Dupla kattintás: segédrajz-elemen a Tulajdonságok paletta, E-ING objektumon az adatlap („<TÍPUS> – adatok”,
+  kódlistás választókkal; a `*` a kötelező mező).
+- Ctrl+C és Ctrl+V: másolás és beillesztés a kurzorhoz.
+
+#### Illesztés és kapcsolók
+
+Az alsó sáv kapcsolói: „Módok ▴”, „Illesztés”, „Derékszög”, „Poláris”, „Rács”, „Rétegek”, „Tulajd.”, „Képernyő”.
+
+| Billentyű | Kapcsoló |
+|---|---|
+| F3 | Illesztés be/ki |
+| F7 | Rács |
+| F8 | Derékszög (az előző szakaszhoz igazodik) |
+| F10 | Poláris követés |
+| F11 | Teljes képernyő |
+| Home | Teljes nézet |
+
+Illesztési módok („Módok ▴” menü): „Végpont, töréspont, pont”, „Felezőpont”, „Középpont”, „Negyedpont”,
+„Metszéspont”, „Merőleges talppont”, „Vonalra (legközelebbi)”. Ugyanitt állítható a poláris lépés: 5°, 10°, 15°
+(alapértelmezés), 30°, 45° vagy 90°.
+
+Nagyítás: egérgörgő a kurzor körül; mozgatás: jobb vagy középső gombbal húzva. A bal alsó sarokban léptékvonal, az
+állapotsorban a kurzor Y, X koordinátája látszik.
+
+#### Rétegek és tulajdonságok
+
+- **„Rétegek”** ablak: az „E-ING ÁLLOMÁNY” részben csoportonként kapcsolható a láthatóság (Földrészletek, Alrészletek,
+  Minőségi osztályok, Épületek, Megszűnő határok, Részletpontok, Pontszámok, Hrsz-feliratok, Címkoordináták, „Külső és
+  Geodéziai számítások pontjai”). A „SEGÉDRAJZ” részben saját rétegek hozhatók létre („Új réteg”), láthatók/rejtettek,
+  zárolhatók (a zárolt nem módosul), és színük van. A kijelölt réteg az aktuális: oda kerülnek az új objektumok.
+  Alaprétegek: SEGED és MERET.
+- **Rajztípus** (Nézet menü): „E-ING térkép”, „változási vázrajz” vagy „mérési vázlat” – egy kattintással beállítja a
+  hozzá illő rétegkészletet.
+- **„TULAJDONSÁGOK”** paletta: a kijelölt objektum adatai. Segédrajznál a réteg, a koordináták, a sugár, a név és a
+  szöveg szerkeszthető („Alkalmaz”); E-ING objektumnál a típus, hrsz, felirat, GEOBJ_ID, állapot, jogi és számított
+  terület látszik, az „Adatok szerkesztése…” gomb a mezőket nyitja meg.
+
+#### Adatcsere a CAD-programmal
+
+- Fájl › „DXF export (CAD-hez)…”: `<név>_eing.dxf` az E-ING rétegekkel, az új/módosult objektumok külön rétegen, a
+  teljes segédrajz, és üres szerkesztőrétegek (EING_VAGO, EING_EPULET_UJ, EING_RESZ).
+- Fájl › „Rajzelemek DXF-ből…”: a DXF vonalai, törtvonalai, körei, ívei, pontjai és szövegei a segédrajzba kerülnek. Az
+  EING_* állományrétegek tartalmát nem hozza be; az EING_VAGO / EING_EPULET_UJ / EING_RESZ réteg tartalma a SEGED rétegre
+  kerül. Így a vágóvonal a CAD-programban is megrajzolható.
+
+### Jogi terület
+
+A Terület menüben választható, hogyan kezelje a program a kerekítésből adódó kis területi eltérést:
+
+- **„Jogi terület: ráosztás”** (alapértelmezés): az eltérés a kiinduló földrészletek összegére osztódik rá (ha kisebb,
+  mint a földrészletek száma m²-ben), így az új területek összege megegyezik a régiekével.
+- **„Jogi terület: községi gyűjtő”**: minden földrészlet a saját számított (kerekített) területét kapja, a különbözet a
+  területszámítási tábla „községi gyűjtő” sorába kerül. A napló kiírja: „területi eltérés a községi gyűjtőbe: ±d m²”.
+
+### Munkaterület (változásvezetési mód)
+
+1. Jelölje ki a munkába bevont földrészleteket.
+2. Terület › „Munkaterület: a kijelölt földrészletek”.
+3. Ezután csak a munkaterület objektumai jelölhetők ki és szerkeszthetők; a többi halványan látszik, a munkaterület
+   határa szaggatott vonallal.
+4. Töréspont sem mozdítható el, ha munkaterületen kívüli objektum is használja.
+5. Kikapcsolás: Terület › „Munkaterület megszüntetése”.
+
+A mentett GML-ben a szomszédos objektumok változatlanok maradnak; ha mégis módosulna egy kívüli objektum, az ellenőrzés
+figyelmeztet (MUNKATERULET).
+
+### Aranykorona
+
+A kataszteri tiszta jövedelem nincs benne a GML-ben, ezért meg kell adni:
+
+1. Vázrajz › „Aranykorona-értékek (AK/ha)…”.
+2. A változásban előforduló minden művelési ág – minőségi osztály párhoz írja be az AK/ha értéket a település
+   osztályozási táblája szerint.
+3. „Mentés”. A program településenként megjegyzi az értékeket.
+
+A területkimutatás (PDF és táblázat) AK-oszlopába a terület (ha) × AK/ha kerül, földrészletenként és mindösszesen. Ha a
+változásban nincs minőségi osztályba sorolt termőföld, a program jelzi (kivett területnek nincs aranykorona-értéke).
+
+### Beépítettség
+
+Külön menüpont nincs: a területkimutatás „változás utáni” részében földrészletenként, az összesítő sor Megjegyzés
+oszlopában szerepel (például „beépítettség 14,0 %”) – az épületek területe a földrészlet területéhez képest.
+
+### Ellenőrzés
+
+Ellenőrzés › „Ellenőrzés futtatása” (F9). Az eredmény az „Ellenőrzés” fülön jelenik meg; egy sorra kattintva a rajz a
+hibás helyre ugrik. A „Következő hiba” sorban végiglépteti a tételeket.
+
+Az ellenőrzések (zárójelben a beállításokban látható név):
+
+| Kód | Mit vizsgál |
+|---|---|
+| SEMA | séma (XSD, az E-ING GML 2.8 séma) |
+| OBJ_FELS, RETEG, RETEG_NEV | objektumféleség rétegenként, réteg, rétegnév |
+| KOTELEZO | kötelező mezők |
+| MUVEL_AG, MIN_OSZT | művelési ág, minőségi osztály (kódlisták) |
+| TELEPULES, FEKVES, MINOSEG | település, fekvés, minőség |
+| GEOMETRIA, KORULJARAS | geometria, körüljárás |
+| KIS_TERULET, TERULET, TERULET_OSSZEG | kis terület; jogi és számított terület egyezése (1 m²-en belül); területösszegek |
+| HRSZ | helyrajzi szám |
+| ATFEDES, LEFEDES, ALRESZLET, ALATORES | átfedés, lefedés, alrészletek, alátörés-szabályok |
+| EPULET_SZAM, EPULET_FELIRAT, EPULET_HATAR | épület sorszáma, felirata, épület a földrészleten |
+| FRSZ_ID, ALR_ID | kapcsolati mezők |
+| VALTOZAS, PONTSZAM | változás, pontszám-egyediség |
+| RESZLETPONT | részletpont minden töréspontban (0,01 m tűréssel) |
+| MUNKATERULET | munkaterületen kívüli módosítás |
+
+**„Ellenőrzési beállítások…”:** jelölőnégyzetekkel kapcsolható, mely ellenőrzések fussanak („Mind be”, „Mentés”,
+„Mégse”). A program megjegyzi. A kikapcsolt ellenőrzések üzenetei nem jelennek meg – leadás előtt ajánlott mindet
+bekapcsolni.
+
+> **Figyelem:** A beállítás mindenhol érvényes: az ellenőrzésnél, mentéskor („Mented így is?”), a vázrajz
+> készítésekor és a hibák magyarázatánál is.
+
+**„Hibák magyarázata (szövegesen)”:** a hibák közérthető magyarázata és teendői a Napló fülre. Beállított AI esetén az AI
+fogalmaz, AI nélkül a beépített teendőlista jelenik meg.
+
+**„Ellenőrző mérés (betöltött koordinátákból)…”:**
+
+1. Töltse be a mért pontok koordinátajegyzékét (Fájl › „Koordinátajegyzék betöltése…”; ha még nincs, a program felajánlja).
+2. Adja meg a hibahatárt méterben (alapból 0,10).
+3. A program pontszám szerint összeveti a mért pontokat az állomány részletpontjaival, a naplóba írja a hibahatáron
+   kívülieket, és táblázatba menti a jegyzőkönyvet (`<név>_ellenorzo_meres.xlsx`: Pontszám, ΔY, ΔX, Eltérés, Megfelel).
+
+### Vázrajz és területkimutatás
+
+1. Vázrajz › „Változási vázrajz és területkimutatás…”.
+2. Töltse ki a „Változási vázrajz adatai” űrlapot: „Készítő (cég) neve”, „Székhelye”, „Földmérő neve”, „Földmérő
+   igazolvány száma”, „Minősítési szám”, „Minőségtanúsító (ha kell)”, „Készítés helye”, „Munkaszám”, „Adatszolgáltatás
+   iktatószáma”, „A változás jellege” (előre kitöltve), „Méretarány” (automatikus, vagy 1:100 … 1:10000). A céges
+   adatokat a program megjegyzi.
+3. Ha az ellenőrzés hibát talált, a program megkérdezi, elkészítse-e így is (munkapéldánynak).
+4. Elkészül a `<név>_vazrajz.pdf` (automatikusan megnyílik) és a `<név>_teruletkimutatas.xlsx`.
+
+A vázrajz tartalma a 8/2018. (VI. 29.) AM rendelet szerint: fejléc (készítő, munkaszám, település és fekvés,
+iktatószám, a változás jellege, méretarány); előtte–utána állapot a szomszédos határokkal; új határ vastag vonallal,
+megszűnő határ áthúzással, régi hrsz áthúzva; északjel és „A vázrajz méretek levételére nem alkalmas.”; jelmagyarázat;
+címkoordináták; lábrész a záradék és az aláírás helyével; „A változási vázrajz a területkimutatással együtt érvényes!”.
+A területkimutatás „A változás előtti állapot” és „A változás utáni állapot” lapja: Hrsz, Alrészlet, Művelési ág, Min.
+o., Terület (m²), Kat. tiszta jöv. (AK), Megjegyzés, összesítő sorokkal.
+
+### Koordinátajegyzék, szomszédok, jegyzőkönyvek
+
+| Menüpont | Kimenet |
+|---|---|
+| Vázrajz › „Koordinátajegyzék (új és megszűnő pontok)…” | `<név>_koordinatajegyzek.xlsx`: új és megszűnő pontok külön (Pontszám, Y, X, Pontkód), területszámítás lappal |
+| Fájl › „Új pontok koordinátajegyzéke…” | CSV (`pontszám;Y (EOV);X (EOV);pontkód`) |
+| Vázrajz › „Érintett szomszédok (kiértesítéshez)…” | lista a Napló fülre és `<név>_szomszedok.xlsx`: Hrsz, Közös határ (m), Érintett földrészlet, valamint kitöltendő oszlopok: Tulajdonos(ok), Értesítés módja, Megjegyzés |
+| Terület › „Területszámítási jegyzőkönyv (koordinátákból)…” | `<név>_teruletszamitas.xlsx`: a változott földrészletek töréspontjai, számított és jogi terület, eltérés |
+| Ellenőrzés › „Ellenőrző mérés…” | `<név>_ellenorzo_meres.xlsx` |
+| Vázrajz › „Változás leírása (szövegesen)” | a változás szöveges leírása a Napló fülre (AI-val vagy sablonból – ellenőrizze!) |
+
+### Méretezés
+
+- Vázrajz › **„Új határok méretezése”**: méret kerül az új és a módosult földrészletek minden új határszakaszára
+  (a kettévágott régi határok darabjaira is).
+- Vázrajz › **„Ortogonális méretezés (a rajzolt alapvonalra)”**: előbb rajzoljon egy alapvonalat (Vonal) – vagy jelölje
+  ki –, majd indítsa a parancsot. Az új részletpontok abszcisszája és ordinátája („pontszám: abszcissza / ±ordináta”)
+  kerül a rajzra, a talppontig húzott merőlegessel.
+
+Mindkettő a segédrajz MERET rétegére kerül: szerkeszthető, nyomtatható, és DXF-be is kimegy.
+
+### Raszteres háttér
+
+1. Nézet › „Raszteres háttér betöltése…”.
+2. Válasszon georeferált képet: TIFF/GeoTIFF, JPG, PNG vagy BMP, világfájllal (.tfw, .jgw, .pgw, .bpw, .wld) vagy
+   GeoTIFF-címkékkel (pl. ortofotó, szkennelt térkép). Több háttér is betölthető.
+3. Nézet › „Háttér halványítása / élesítése” vált a halvány és az éles megjelenés között.
+4. Nézet › „Raszteres hátterek eltávolítása”.
+
+Ha a képhez nincs georeferálás: „A képhez nem található georeferálás (világfájl vagy GeoTIFF-címke).” Elforgatást
+tartalmazó világfájlnál a kép elforgatás nélkül jelenik meg.
+
+### Nyomtatás és képexport
+
+- **Nyomtatás PDF-be** (Fájl menü vagy `PLOT`): először a lapméret és tájolás („A3 fekvő”; A4–A0, álló vagy fekvő) és
+  szükség esetén a méretarány (pl. `1:500`; üresen a nézethez igazodik), majd a szövegmező címe (nem kötelező). A lapra
+  a rajz, keret, északjel, léptékvonal és a méretarány kerül. Kimenet: `<név>_rajz.pdf`, automatikusan megnyílik.
+- **Kép mentése (SVG, PNG)…**: a jelenlegi nézet vektoros SVG-ként vagy PNG-ként.
+- **Rajz másolása a vágólapra**: PNG-kép, amely beilleszthető egy iratba.
+
+### Eszközök
+
+- **„Szöveges parancs…”**: magyar mondattal adható utasítás, pl. „a 103-at oszd fel 3 egyenlő részre az utcával
+  párhuzamosan”. Előbb a beépített, szabályalapú értelmező fut; ha az nem egyértelmű, a beállított AI. Végrehajtás előtt
+  a program megmutatja az értelmezést, és megkérdezi: „Végrehajtod? (Visszavonható.)”. Felismert minták: egyesítés,
+  átnevezés („nevezd át … legyen …”), osztás egyenlő részekre vagy adott területtel (párhuzamos vagy forgó, utca / észak
+  / dél / kelet / nyugat irány), határrendezés a rajzolt vonallal, művelési ág és minőségi osztály, ellenőrzés,
+  kijelölés.
+- **„Pontok vonallá (pontszámokból)…”**: pontszámok szóközzel; ha az utolsó egyezik az elsővel, zárt alakzat lesz.
+
+### E-ING adatigénylés
+
+A földmérési adatszolgáltatást az E-ING felületén a földmérő a saját ügyfélkapus belépésével és érvényes földmérő
+igazolvánnyal igényli. A program ezt előkészíti, de **a belépési adatokat nem kéri, nem tárolja, és Ön helyett semmit
+nem küld be**.
+
+#### Előkészítés
+
+1. Jelölje ki a munkába bevont földrészleteket, vagy rajzoljon zárt alakzatot a munkaterület köré.
+2. E-ING › „Adatigénylés előkészítése…”.
+3. Ellenőrizze a kitöltött mezőket – mindegyik mellett „Másol” gomb van (a böngészős űrlapba illesztéshez):
+   „Település”, „Fekvés”, „Helyrajzi szám(ok)” (a kijelölésből), „A munka jellege” (Telekalakítás, Épület feltüntetése
+   / változás, Művelési ág változása, Határkitűzés, Kisajátítás, Szolgalmi jog / vezetékjog, Telekhatár-rendezés, Egyéb
+   változás – szabadon is írható), „Munkaszám”, „Megbízó” (a legutóbbit megjegyzi), „Megjegyzés”.
+4. „Munkaterület”: „kijelölt földrészletek”, „a rajzolt zárt alakzat(ok)”, „kijelölt + rajzolt” vagy „nincs
+   munkaterület”; „Ráhagyás (m)”: a munkaterület körüli sáv (alapból 0).
+5. Szükség esetén a „Megbízólevél…” gombbal csatolja a megbízólevelet / meghatalmazást (PDF).
+6. „Csomag elkészítése és E-ING megnyitása” vagy „Csak a csomag”. A program megkérdezi, hová kerüljön a csomag.
+
+A csomag egy `igenyles_<munkaszám>` (munkaszám nélkül `igenyles_ÉÉÉÉHHNN`) mappába kerül: `osszefoglalo.txt`,
+`igenyles.json`, `munkaterulet.gml` (EOV), `munkaterulet.dxf` (MUNKATERULET réteg) és a megbízólevél másolata. Az
+összefoglaló a vágólapra is kerül, a mappa megnyílik, és (az első gombnál) a böngészőben megnyílik az E-ING belépési
+oldala. A letöltések figyelése automatikusan bekapcsol.
+
+#### Az adatszolgáltatás átvétele
+
+- **Letöltés-figyelés** (E-ING › „Letöltések figyelése (új adatszolgáltatás)”): a program 3 másodpercenként nézi a
+  felhasználó Letöltések mappáját. Ha új, teljesen letöltött ZIP vagy GML érkezik, amely E-ING-adatszolgáltatásnak
+  látszik, megkérdezi: „Megérkezett: <név> Megnyitod most?”. A ZIP-et egy mellette létrehozott `eing_adatszolgaltatas`
+  mappába bontja ki, és a benne lévő GML-t nyitja meg.
+- **Kézzel:** E-ING › „Kapott adatszolgáltatás megnyitása (ZIP vagy GML)…”.
+- **„E-ING megnyitása a böngészőben”**: az E-ING belépési oldala (ügyfélkapus azonosítással).
+
+#### Igénylések naplója
+
+E-ING › „Igénylések naplója…”: Dátum, Munkaszám, Település, Hrsz, Munka jellege, Állapot („előkészítve”, illetve
+„megérkezett (dátum)”).
+
+> **Tipp:** A megérkezett adatszolgáltatást a program a helyrajzi számok (és a település) alapján kapcsolja a
+> megfelelő igényléshez, így párhuzamos igényléseknél sem keveredik.
+
+### Ismert korlátok
+
+- A rendelet területi hibahatár-képletei még nincsenek beépítve; a program a jogi és a számított terület egyezését
+  (1 m²-en belül) ellenőrzi.
+- Az új részletpontok jelkulcsa az állomány meglévő részletpontjaitól öröklődik.
+- Az EÖI-k, a jogok és tények területei csak megjelennek és ellenőrződnek; szerkesztésük kézi munka.
+- A koordinátajegyzék betöltésekor a program megkérdezi az oszlopelválasztót és a tizedesjelet (előnézettel,
+  felismert alapértékkel); a választást megjegyzi.
+- Az első éles munkánál érdemes a kimenetet az FTTR ellenőrzésével összevetni.
+
+### Gyakori üzenetek
+
+| Üzenet | Teendő |
+|---|---|
+| „Előbb nyisd meg az adatszolgáltatási GML-t (vagy a próbaállományt).” | Fájl › Megnyitás |
+| „Jelölj ki pontosan egy földrészletet, és rajzolj legalább egy vágóvonalat.” | jelöljön ki egy földrészletet, rajzoljon vonalat |
+| „A vágóvonal nem osztja ketté a földrészletet…” | a vonal végei lógjanak túl a határon |
+| „N új földrészlet keletkezik, de M helyrajzi szám van megadva.” | igazítsa az új hrsz-ek számát |
+| „Az egyesítendő földrészletek nem alkotnak egybefüggő területet.” | csak szomszédos földrészletek egyesíthetők |
+| „Egy változási állományban egy telekalakítási típus kezelhető…” | külön állományban készítse a másik változást |
+| „A munkaterületen kívüli objektum nem szerkeszthető…” | bővítse vagy szüntesse meg a munkaterületet |
+| „Nem értelmezhető: „…” (parancs, pontszám, Y X, @dY dX, @táv<irányszög, t5)” | ellenőrizze a beírt pontot |
+| „Ez nem földrészlet- vagy épület-töréspont…” | a töréspont-parancshoz töréspontra kattintson (az illesztés jele mutatja) |
+
+## Források
+
+- Földhivatali Portál, E-ING GML XSD verziók (2.8 kiegészítés, érvényes 2026.09.25-től):
+  <https://www.foldhivatal.hu/content/view/325/20/> – a csomag: XSD, szabványleírás, attribútumtáblák,
+  településazonosítók, *GML szerkesztési szabályok – szakmai útmutató*.
+- 8/2018. (VI. 29.) AM rendelet (Nemzeti Jogszabálytár: <https://njt.hu>)
+
+## Licenc
+
+A program az Európai Unió nyílt forráskódú licence (EUPL-1.2) alatt érhető el, ingyenesen. A felhasznált nyílt
+forrású összetevők listája: HARMADIK_FELEK.md.

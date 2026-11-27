@@ -1,0 +1,14 @@
+# Változásnapló
+
+## 1.0.0 – 2026.11.27
+
+Első önálló kiadás: az E-ING változáskezelő a teljes Geodézia és Tervezés támogató alkalmazás E-ING moduljából készült
+önálló programként.
+
+- E-ING (FTTR) változási állomány szerkesztése CAD-rajzlapon: telekfelosztás, -egyesítés, határrendezés,
+  telekcsoport-újraosztás, kisajátítás, osztatlan közös megszüntetése, épület, alrészlet, művelési ág.
+- Ellenőrzés a 2.8-as szabvány (XSD) és a geometriai szabályok szerint; változási vázrajz PDF területkimutatással;
+  adatigénylés; csere CAD-programmal (DXF).
+- Saját telepítő (rendszergazdai jog nélkül), frissítés a kiadási oldalról jóváhagyás után, eltávolítás a Windows
+  „Telepített alkalmazások” listájából.
+- Súgó (használati útmutató a böngészőben), világos / sötét téma, AI-kapcsolatok (nem kötelező).
