@@ -38,19 +38,35 @@ ILLESZTESEK = (("toresp", "Végpont, töréspont, pont"), ("felezo", "Felezőpon
                ("vonalon", "Vonalra (legközelebbi)"))
 SZINEK = {"fehér/fekete": None, "piros": "#e5484d", "sárga": "#f5d90a", "zöld": "#30a46c", "cián": "#05a2c2",
           "kék": "#3e63dd", "lila": "#8e4ec6", "szürke": "#8b8d98", "narancs": "#f76b15"}
-SZALAG = (
-    ("Rajzolás", (("vonal", "Vonal"), ("tortvonal", "Törtvonal"), ("sokszog", "Sokszög"), ("teglalap", "Téglalap"),
-                  ("kor", "Kör"), ("iv", "Ív"), ("pont", "Pont"), ("szoveg", "Szöveg"), ("meret", "Méret"))),
-    ("Módosítás", (("torol", "Töröl"), ("mozgat", "Mozgat"), ("masol", "Másol"), ("forgat", "Forgat"),
-                   ("tukroz", "Tükröz"), ("leptek", "Lépték"), ("eltol", "Eltol"), ("vag", "Vág"),
-                   ("hosszabbit", "Hosszabbít"), ("letor", "Letör"), ("felbont", "Felbont"))),
-    ("E-ING", (("tm", "Töréspont mozgatása"), ("tb", "Töréspont beszúrása"), ("tt", "Töréspont törlése"))),
-    ("Lekérdezés", (("tavolsag", "Távolság"), ("terulet", "Terület"), ("azonosit", "Pont azonosítása"),
-                    ("lista", "Lista"))),
-    ("Nézet", (("ablak", "Ablakos nagyítás"), ("_teljes", "Teljes nézet"), ("_elozo", "Előző nézet"),
-               ("_retegek", "Rétegek…"), ("_tulajdonsag", "Tulajdonságok"), ("_nyomtat", "Nyomtatás PDF-be…"),
-               ("_kepernyo", "Teljes képernyő"))),
+# a szalag: fül → csoportok → (parancs, felirat, súgó) – a gombokon ikon és felirat (mint egy CAD-programban)
+SZALAG_CSOPORTOK = (
+    ("Rajzolás", (("Rajz", (("vonal", "Vonal", "Vonal (L)"), ("tortvonal", "Törtvonal", "Törtvonal (PL)"),
+                            ("sokszog", "Sokszög", "Zárt sokszög (POL)"), ("teglalap", "Téglalap", "Téglalap (REC)"),
+                            ("kor", "Kör", "Kör középponttal és sugárral (C)"), ("iv", "Ív", "Ív három ponttal (A)"),
+                            ("pont", "Pont", "Pont (PO)"))),
+                  ("Jelölés", (("szoveg", "Szöveg", "Szöveg (T)"), ("meret", "Méret", "Igazított méret (DIM)"))))),
+    ("Módosítás", (("Mozgatás", (("mozgat", "Mozgat", "Mozgatás (M)"), ("masol", "Másol", "Másolás (CO)"),
+                                 ("forgat", "Forgat", "Forgatás (RO)"), ("tukroz", "Tükröz", "Tükrözés (MI)"),
+                                 ("leptek", "Lépték", "Léptékezés (SC)"))),
+                   ("Szerkesztés", (("eltol", "Eltol", "Párhuzamos eltolás (O)"), ("vag", "Vág", "Vágás határig (TR)"),
+                                    ("hosszabbit", "Hosszabbít", "Hosszabbítás határig (EX)"),
+                                    ("letor", "Letör", "Sarok letörése / lekerekítése (F)"),
+                                    ("felbont", "Felbont", "Törtvonal felbontása (X)"), ("torol", "Töröl", "Törlés (E, Del)"))))),
+    ("E-ING objektumok", (("Töréspontok", (("tm", "Mozgat", "Töréspont mozgatása (TM)"),
+                                           ("tb", "Beszúr", "Töréspont beszúrása (TB)"),
+                                           ("tt", "Töröl", "Töréspont törlése (TT)"))),)),
+    ("Lekérdezés", (("Mérés", (("tavolsag", "Távolság", "Távolság és irányszög (DI)"),
+                               ("terulet", "Terület", "Terület pontokból vagy objektumból (AA)"),
+                               ("azonosit", "Koordináta", "Pont azonosítása (ID)"), ("lista", "Lista", "Adatok listája (LI)"))),)),
+    ("Nézet", (("Nagyítás", (("ablak", "Ablak", "Ablakos nagyítás (Z)"), ("_teljes", "Teljes", "Teljes nézet (Home)"),
+                             ("_elozo", "Előző", "Előző nézet (ZP)"))),
+               ("Megjelenés", (("_retegek", "Rétegek", "Rétegkezelő (LA)"), ("_tulajdonsag", "Tulajd.", "Tulajdonságok (Ctrl+1)"),
+                               ("_kepernyo", "Képernyő", "Teljes képernyő (F11)"))),
+               ("Kimenet", (("_nyomtat", "Nyomtatás", "Nyomtatás PDF-be"),)))),
 )
+# a régi, lapos szerkezet (fül → [(parancs, felirat)]) – a parancssori és a menübeli hivatkozásokhoz
+SZALAG = tuple((ful, tuple((k, sug.split(" (")[0]) for _, gombok in csop for k, _, sug in gombok))
+               for ful, csop in SZALAG_CSOPORTOK)
 ALIAS = {}
 for _nev, _rov in (("vonal", "l line vonal"), ("tortvonal", "pl pline törtvonal tortvonal"),
                    ("sokszog", "pol polygon sokszög sokszog"), ("teglalap", "rec rectang rectangle téglalap teglalap"),
@@ -821,33 +837,29 @@ class Rajzlap(ttk.Frame):
         for nev, _ in SZALAG:
             ttk.Radiobutton(fej, text=nev, value=nev, variable=self.szalag_lap, style="Szalag.Toolbutton",
                             command=self._szalag).pack(side="left", padx=(0, 2))
+        self._gyorsgombok = ttk.Frame(fej, style="Card.TFrame")          # gyorselérés: visszavonás, újra
+        self._gyorsgombok.pack(side="right")
         self.szalag_gombok = ttk.Frame(self, style="Card.TFrame")
         self.szalag_gombok.pack(fill="x", padx=6, pady=(3, 4))
         self.aktiv_gomb = tk.StringVar(value="")
+        self.dyn = tk.BooleanVar(value=True)                              # dinamikus bevitel a kurzornál
+        self.reteg_v = tk.StringVar(value=self.aktiv_reteg)
         self._szalag()
+        TM.ujrarajzolo(self._szalag)                                      # témaváltáskor új színű ikonok
 
-        al = ttk.Frame(self, style="Card.TFrame")
-        al.pack(side="bottom", fill="x", padx=6, pady=(2, 6))
-        self.kerdes_v = tk.StringVar(value="Parancs:")
-        ttk.Label(al, textvariable=self.kerdes_v, style="CardMuted.TLabel").pack(side="left")
-        self.parancs_v = tk.StringVar()
-        self.parancs_e = ttk.Entry(al, textvariable=self.parancs_v, width=22)
-        self.parancs_e.pack(side="left", padx=(6, 8))
-        self.parancs_e.bind("<Return>", lambda e: self.parancs())
-        self.parancs_e.bind("<Escape>", lambda e: (self.parancs_v.set(""), self.megszakit(), "break")[-1])
-        self.parancs_e.bind("<Up>", lambda e: self._tortenet(-1))
-        self.parancs_e.bind("<Down>", lambda e: self._tortenet(1))
-        for szoveg, var, gomb in (("Képernyő", None, "_kepernyo"), ("Tulajd.", self.tulajdonsag, None),
-                                  ("Rétegek", None, "_retegek"), ("Rács", self.racs, None),
-                                  ("Poláris", self.polar, None), ("Derékszög", self.ortho, None),
-                                  ("Illesztés", self.illesztes, None)):
-            if var is not None:
-                ttk.Checkbutton(al, text=szoveg, variable=var, style="Eszkoz.Toolbutton",
-                                command=self._kapcsolo_valt).pack(side="right", padx=(2, 0))
-            else:
-                ttk.Button(al, text=szoveg, style="Eszkoz.Toolbutton",
-                           command=lambda g=gomb: self.inditas(g)).pack(side="right", padx=(2, 0))
-        mb = ttk.Menubutton(al, text="Módok ▴", style="Eszkoz.Toolbutton")
+        # állapotsor (legalul): koordináta, kapcsolók, rétegek / tulajdonságok
+        st = ttk.Frame(self, style="Card.TFrame")
+        st.pack(side="bottom", fill="x", padx=6, pady=(0, 6))
+        self.koord_v = tk.StringVar()
+        ttk.Label(st, textvariable=self.koord_v, style="CardMuted.TLabel", width=30,
+                  font=("Consolas", 9)).pack(side="left", padx=(2, 8))
+        for szoveg, var, sug in (("OSNAP", self.illesztes, "Tárgyraszter (F3)"), ("ORTHO", self.ortho, "Derékszög (F8)"),
+                                 ("POLAR", self.polar, "Poláris követés (F10)"), ("RÁCS", self.racs, "Rács (F7)"),
+                                 ("DYN", self.dyn, "Dinamikus bevitel a kurzornál (F12)")):
+            b = ttk.Checkbutton(st, text=szoveg, variable=var, style="Eszkoz.Toolbutton", command=self._kapcsolo_valt)
+            b.pack(side="left", padx=(0, 2))
+            _sugo(b, sug)
+        mb = ttk.Menubutton(st, text="Illesztési módok ▴", style="Eszkoz.Toolbutton")
         m = TM.regisztral(tk.Menu(mb, tearoff=0), "menu")
         for k, nev in ILLESZTESEK:
             m.add_checkbutton(label=nev, variable=self.ill[k], command=self.ervenytelenit)
@@ -855,17 +867,35 @@ class Rajzlap(ttk.Frame):
         for lep in (5, 10, 15, 30, 45, 90):
             m.add_command(label=f"Poláris lépés: {lep}°", command=lambda l=lep: setattr(self, "polar_lepes", float(l)))
         mb["menu"] = m
-        mb.pack(side="right", padx=(2, 0))
-        self.koord_v = tk.StringVar()
-        ttk.Label(al, textvariable=self.koord_v, style="CardMuted.TLabel", width=26).pack(side="right", padx=(0, 6))
+        mb.pack(side="left", padx=(6, 0))
+        for szoveg, gomb, var in (("Képernyő", "_kepernyo", None), ("Tulajd.", None, self.tulajdonsag),
+                                  ("Rétegek", "_retegek", None)):
+            if var is not None:
+                ttk.Checkbutton(st, text=szoveg, variable=var, style="Eszkoz.Toolbutton",
+                                command=self._kapcsolo_valt).pack(side="right", padx=(2, 0))
+            else:
+                ttk.Button(st, text=szoveg, style="Eszkoz.Toolbutton",
+                           command=lambda g=gomb: self.inditas(g)).pack(side="right", padx=(2, 0))
+
+        al = ttk.Frame(self, style="Card.TFrame")                        # parancssor
+        al.pack(side="bottom", fill="x", padx=6, pady=(2, 2))
+        self.kerdes_v = tk.StringVar(value="Parancs:")
+        ttk.Label(al, textvariable=self.kerdes_v, style="CardMuted.TLabel").pack(side="left")
+        self.parancs_v = tk.StringVar()
+        self.parancs_e = ttk.Entry(al, textvariable=self.parancs_v, width=40, font=("Consolas", 10))
+        self.parancs_e.pack(side="left", padx=(6, 8), fill="x", expand=True)
+        self.parancs_e.bind("<Return>", lambda e: self.parancs())
+        self.parancs_e.bind("<Escape>", lambda e: (self.parancs_v.set(""), self.megszakit(), "break")[-1])
+        self.parancs_e.bind("<Up>", lambda e: self._tortenet(-1))
+        self.parancs_e.bind("<Down>", lambda e: self._tortenet(1))
         self.allapot_v = tk.StringVar()
         allsor = ttk.Frame(self, style="Card.TFrame")
-        allsor.pack(side="bottom", fill="x", padx=8, before=al)
+        allsor.pack(side="bottom", fill="x", padx=8)
         ttk.Label(allsor, textvariable=self.allapot_v, style="CardMuted.TLabel").pack(side="left", fill="x")
 
         kozep = ttk.Frame(self, style="Card.TFrame")
         kozep.pack(fill="both", expand=True, padx=6)
-        self.paletta = ttk.Frame(kozep, style="Card.TFrame", width=TM.P(250), padding=(8, 4))
+        self.paletta = ttk.Frame(kozep, style="Card.TFrame", width=TM.P(290), padding=(8, 4))
         self.paletta.pack_propagate(False)
         self.vaszon = TM.regisztral(tk.Canvas(kozep, highlightthickness=1, cursor="crosshair"), "vaszon")
         self.vaszon.pack(side="left", fill="both", expand=True)
@@ -888,6 +918,7 @@ class Rajzlap(ttk.Frame):
                       ("<F3>", lambda: self._kapcsol(self.illesztes)), ("<F7>", lambda: self._kapcsol(self.racs)),
                       ("<F8>", lambda: self._kapcsol(self.ortho)), ("<F10>", lambda: self._kapcsol(self.polar)),
                       ("<F11>", lambda: self.inditas("_kepernyo")), ("<Home>", self.teljes_nezet),
+                      ("<F12>", lambda: self._kapcsol(self.dyn)),
                       ("<Control-z>", lambda: self.g.visszavonas()), ("<Control-y>", lambda: self.g.ujra()),
                       ("<Control-a>", lambda: self.inditas("_mind")), ("<Control-c>", self.masolas),
                       ("<Control-v>", self.beillesztes), ("<Control-Key-1>", lambda: self._kapcsol(self.tulajdonsag))):
@@ -896,23 +927,75 @@ class Rajzlap(ttk.Frame):
         self.allapot("Írj be egy parancsot (pl. L, PL, C, REC, M, CO, O, TR) vagy válassz a szalagról.")
 
     def _szalag(self):
+        """Az aktív fül csoportjai ikonos gombokkal (felül ikon, alatta felirat, alul a csoport neve), jobbra a
+        réteg kiválasztása – mint egy CAD-program szalagja."""
+        from . import ikonok as IK
+        if not hasattr(self, "szalag_gombok"):
+            return
         for w in self.szalag_gombok.winfo_children():
             w.destroy()
-        for k, nev in dict(SZALAG)[self.szalag_lap.get()]:
-            ttk.Radiobutton(self.szalag_gombok, text=nev, value=k, variable=self.aktiv_gomb, style="Eszkoz.Toolbutton",
-                            command=lambda k=k: self.inditas(k)).pack(side="left", padx=(0, 2))
+        for w in self._gyorsgombok.winfo_children():
+            w.destroy()
+        szin, kiem = Z["szoveg"], Z["kiemelo"]
+        for k, sug in (("_visszavon", "Visszavonás (Ctrl+Z)"), ("_ujra", "Újra (Ctrl+Y)")):
+            b = ttk.Button(self._gyorsgombok, image=IK.ikon(k, IK.KICSI, szin, kiem), style="Eszkoz.Toolbutton",
+                           command=lambda k=k: self.inditas(k))
+            b.pack(side="left", padx=1)
+            _sugo(b, sug)
+        csoportok = dict(SZALAG_CSOPORTOK).get(self.szalag_lap.get(), ())
+        for i, (csnev, gombok) in enumerate(csoportok):
+            cs_ = ttk.Frame(self.szalag_gombok, style="Card.TFrame")
+            cs_.pack(side="left", fill="y")
+            sor = ttk.Frame(cs_, style="Card.TFrame")
+            sor.pack(side="top")
+            for k, felirat, sug in gombok:
+                b = ttk.Radiobutton(sor, text=felirat, value=k, variable=self.aktiv_gomb, style="Eszkoz.Toolbutton",
+                                    image=IK.ikon(k, IK.NAGY, szin, kiem), compound="top",
+                                    command=lambda k=k: self.inditas(k))
+                b.pack(side="left", padx=(0, 1))
+                _sugo(b, sug)
+            ttk.Label(cs_, text=csnev, style="CardMuted.TLabel", font=("Segoe UI", 8)).pack(side="bottom")
+            ttk.Separator(self.szalag_gombok, orient="vertical").pack(side="left", fill="y", padx=6)
+        # réteg (minden fülön látszik)
+        rt = ttk.Frame(self.szalag_gombok, style="Card.TFrame")
+        rt.pack(side="left", fill="y")
+        sor = ttk.Frame(rt, style="Card.TFrame")
+        sor.pack(side="top", pady=(4, 0))
+        b = ttk.Button(sor, image=IK.ikon("_retegek", IK.NAGY, szin, kiem), style="Eszkoz.Toolbutton",
+                       command=lambda: self.inditas("_retegek"))
+        b.pack(side="left")
+        _sugo(b, "Rétegkezelő (LA)")
+        self.reteg_v.set(self.aktiv_reteg)
+        cb = ttk.Combobox(sor, textvariable=self.reteg_v, values=list(self.retegek), state="readonly", width=16)
+        cb.pack(side="left", padx=4)
+        cb.bind("<<ComboboxSelected>>", lambda e: self._aktiv_reteg_valt())
+        cb.bind("<Button-1>", lambda e: cb.configure(values=list(self.retegek)))
+        _sugo(cb, "Aktuális réteg: ide kerülnek az új rajzelemek")
+        ttk.Label(rt, text="Réteg", style="CardMuted.TLabel", font=("Segoe UI", 8)).pack(side="bottom")
+
+    def _aktiv_reteg_valt(self):
+        r = self.reteg_v.get()
+        if r in self.retegek:
+            self.aktiv_reteg = r
+            self.allapot(f"Aktuális réteg: {r}")
 
     def _kapcsol(self, var):
         var.set(not var.get())
         self._kapcsolo_valt()
 
     def _kapcsolo_valt(self):
-        if self.tulajdonsag.get() and not self.paletta.winfo_ismapped():
-            self.paletta.pack(side="right", fill="y", before=self.vaszon)
-            self.paletta_frissit()
-        elif not self.tulajdonsag.get() and self.paletta.winfo_ismapped():
-            self.paletta.pack_forget()
+        self.paletta_auto()
         self.rajzol()
+
+    def paletta_auto(self):
+        """A tulajdonságpanel: ha valami ki van jelölve (vagy a Tulajd. be van kapcsolva) látszik, egyébként nem –
+        így a rajzfelület kapja a helyet."""
+        kell = self.tulajdonsag.get() or bool(self.kijelolt_objektumok())
+        if kell and not self.paletta.winfo_manager():
+            self.paletta.pack(side="right", fill="y", before=self.vaszon)
+        elif not kell and self.paletta.winfo_manager():
+            self.paletta.pack_forget()
+        self.paletta_frissit()
 
     def allapot(self, s, naplo=False):
         self.allapot_v.set(s)
@@ -1505,7 +1588,7 @@ class Rajzlap(ttk.Frame):
         self._kijeloles_utan()
 
     def _kijeloles_utan(self):
-        self.paletta_frissit()
+        self.paletta_auto()
         n = len(self.kijelolt_objektumok())
         if self.pa_varakozo and n:
             self.kerdes(f"{n} kijelölve – Enter: a parancs indítása")
@@ -1634,7 +1717,7 @@ class Rajzlap(ttk.Frame):
 
     # ================================================================ tulajdonságok paletta, rétegkezelő
     def paletta_frissit(self):
-        if not self.paletta.winfo_ismapped():
+        if not self.paletta.winfo_manager():
             return
         for w in self.paletta.winfo_children():
             w.destroy()
@@ -1653,16 +1736,29 @@ class Rajzlap(ttk.Frame):
             return
         o = kij[0]
         if not isinstance(o, dict):
-            sorok = [("Típus", o.tipus), ("Hrsz", o.get("HRSZ")), ("Felirat", o.get("FELIRAT")),
-                     ("GEOBJ_ID", o.geobj_id or "– (új)"), ("Állapot", self.g.a.allapot(o)),
-                     ("Jogi terület", o.get("JOGI_TERULET"))]
-            if o.geometria and not isinstance(o.geometria, tuple):
-                sorok.append(("Számított terület", f"{GE.poligon(o.geometria).area:.2f} m²"))
-            for k, v in sorok:
-                if v not in (None, ""):
-                    ttk.Label(self.paletta, text=f"{k}: {v}", style="CardMuted.TLabel", wraplength=TM.P(220)).pack(anchor="w")
+            if hasattr(self.g, "adat_sorok"):
+                cim, sorok = self.g.adat_sorok(o)
+            else:
+                cim, sorok = str(o), []
+            ttk.Label(self.paletta, text=cim, style="CardFej.TLabel", wraplength=TM.P(250)).pack(anchor="w", pady=(2, 6))
             ttk.Button(self.paletta, text="Adatok szerkesztése…", style="Muvelet.TButton",
-                       command=lambda: self.g.attributumok(o)).pack(fill="x", pady=(6, 0))
+                       command=lambda: self.g.attributumok(o)).pack(fill="x", pady=(0, 6))
+            tart = tk.Canvas(self.paletta, highlightthickness=0, bg=TM.SZ["kartya"], width=TM.P(270))
+            gs = ttk.Scrollbar(self.paletta, orient="vertical", command=tart.yview)
+            tart.configure(yscrollcommand=gs.set)
+            gs.pack(side="right", fill="y")
+            tart.pack(fill="both", expand=True)
+            racs = ttk.Frame(tart, style="Card.TFrame")
+            tart.create_window(0, 0, window=racs, anchor="nw")
+            racs.bind("<Configure>", lambda e: tart.configure(scrollregion=tart.bbox("all")))
+            tart.bind("<MouseWheel>", lambda e: tart.yview_scroll(-1 if e.delta > 0 else 1, "units"))
+            racs.columnconfigure(1, weight=1)
+            for i, (k, v) in enumerate(sorok[:40]):
+                ttk.Label(racs, text=k, style="CardMuted.TLabel", wraplength=TM.P(105)).grid(row=i, column=0, sticky="nw",
+                                                                                          padx=(0, 6), pady=1)
+                ttk.Label(racs, text=v, style="TLabel", wraplength=TM.P(140)).grid(row=i, column=1, sticky="nw", pady=1)
+            for w in (racs, *racs.winfo_children()):
+                w.bind("<MouseWheel>", lambda e: tart.yview_scroll(-1 if e.delta > 0 else 1, "units"))
             return
         ttk.Label(self.paletta, text=C.leiras(o), style="CardMuted.TLabel", wraplength=TM.P(220)).pack(anchor="w", pady=(2, 6))
         self._reteg_valaszto([o])
@@ -2029,6 +2125,16 @@ class Rajzlap(ttk.Frame):
         v.create_line(x0 + hossz, y0 - 4, x0 + hossz, y0 + 2, fill=Z["szoveg"])
         v.create_text(x0 + hossz / 2, y0 - 9, text=f"{lep:g} m", fill=Z["szoveg"], font=("Segoe UI", 8))
 
+    def _dyn_doboz(self, x, y, sorok):
+        """Dinamikus bevitel: kis doboz a kurzor mellett (hossz, irányszög / koordináta)."""
+        v = self.vaszon
+        sz = max(len(a) for a, _ in sorok) * 7 + max(len(b) for _, b in sorok) * 7 + 22
+        m = 16 * len(sorok) + 6
+        v.create_rectangle(x, y, x + sz, y + m, fill=Z["kartya"], outline=Z["kiemelo"], tags="din")
+        for i, (a, b) in enumerate(sorok):
+            v.create_text(x + 6, y + 4 + 16 * i, anchor="nw", text=a, fill=Z["halvany"], font=("Segoe UI", 8), tags="din")
+            v.create_text(x + sz - 6, y + 4 + 16 * i, anchor="ne", text=b, fill=Z["kiemelo"], font=("Consolas", 9), tags="din")
+
     def dinamikus(self):
         """Előnézet, gumivonal, illesztési jel – teljes újrarajzolás nélkül."""
         v = self.vaszon
@@ -2052,8 +2158,14 @@ class Rajzlap(ttk.Frame):
             d = math.dist(alap, self.kurzor)
             if d > 0:
                 v.create_line(ax, ay, x, y, fill=Z["halvany"], dash=(1, 3), tags="din")
-                v.create_text(x + 14, y + 14, anchor="nw", tags="din", fill=Z["kiemelo"], font=("Segoe UI", 8),
-                              text=f"{d:.3f} m  {dms(iranyszog(alap, self.kurzor))}")
+                if getattr(self, "dyn", None) is None or self.dyn.get():
+                    sorok = (("Hossz", f"{d:.3f} m"), ("Irány", dms(iranyszog(alap, self.kurzor))))
+                    self._dyn_doboz(x + 16, y + 16, sorok)
+                else:
+                    v.create_text(x + 14, y + 14, anchor="nw", tags="din", fill=Z["kiemelo"], font=("Segoe UI", 8),
+                                  text=f"{d:.3f} m  {dms(iranyszog(alap, self.kurzor))}")
+        elif self.pa is not None and getattr(self, "dyn", None) is not None and self.dyn.get():
+            self._dyn_doboz(x + 16, y + 16, (("Y", f"{self.kurzor[0]:.2f}"), ("X", f"{self.kurzor[1]:.2f}")))
         tip, nev = self.illeszt_info or (None, "")
         if tip:
             s, f = 6, Z["figyelem"]
@@ -2081,6 +2193,33 @@ class Rajzlap(ttk.Frame):
 
 
 # ---------------------------------------------------------------- geometriai segédek
+def _sugo(w, szoveg):
+    """Buboréksúgó a gombhoz (kis késleltetéssel)."""
+    st = {}
+
+    def be(_e):
+        st["id"] = w.after(500, mutat)
+
+    def mutat():
+        if st.get("ab") is not None:
+            return
+        ab = tk.Toplevel(w)
+        ab.wm_overrideredirect(True)
+        ab.wm_geometry(f"+{w.winfo_rootx() + 8}+{w.winfo_rooty() + w.winfo_height() + 4}")
+        tk.Label(ab, text=szoveg, bg=Z["kartya"], fg=Z["szoveg"], relief="solid", borderwidth=1, padx=6, pady=2,
+                 font=("Segoe UI", 9)).pack()
+        st["ab"] = ab
+
+    def ki(_e):
+        if st.get("id"):
+            w.after_cancel(st.pop("id"))
+        if st.get("ab") is not None:
+            st.pop("ab").destroy()
+    w.bind("<Enter>", be, add="+")
+    w.bind("<Leave>", ki, add="+")
+    w.bind("<ButtonPress>", ki, add="+")
+
+
 def _vetit(p, a, b):
     dx, dy = b[0] - a[0], b[1] - a[1]
     l2 = dx * dx + dy * dy

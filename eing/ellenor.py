@@ -24,10 +24,19 @@ PONT_TURES_M = 0.01           # töréspont–részletpont egyezés
 
 
 class Hiba:
-    __slots__ = ("szint", "kod", "uzenet", "obj", "hely")
+    __slots__ = ("szint", "kod", "uzenet", "obj", "hely", "_megoldas")
 
     def __init__(self, szint, kod, uzenet, obj=None, hely=None):
         self.szint, self.kod, self.uzenet, self.obj, self.hely = szint, kod, uzenet, obj, hely
+        self._megoldas = None
+
+    @property
+    def megoldas(self):
+        """Mit kell tenni (konkrét teendő a hibafajta és az üzenet szerint)."""
+        if self._megoldas is None:
+            from . import leiras
+            self._megoldas = leiras.megoldas(self.kod, self.uzenet)
+        return self._megoldas
 
     def __repr__(self):
         return f"[{self.szint}] {self.kod}: {self.uzenet}"

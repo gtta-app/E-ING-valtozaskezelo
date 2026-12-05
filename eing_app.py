@@ -46,6 +46,8 @@ class App(tk.Tk):
         logo.ablak_ikon(self, IKON)                 # minden ablakon (párbeszédablakok is) a program ikonja
         w, h = min(T.P(1320), self.winfo_screenwidth() - 60), min(T.P(840), self.winfo_screenheight() - 90)
         self.geometry(f"{w}x{h}+20+10")
+        if not os.environ.get("EING_ALLAPOT"):                  # alapból teljes képernyő (a tesztek ablakméretét nem bántja)
+            self.after(0, lambda: self.state("zoomed"))
         self.minsize(T.P(1000), T.P(620))
         try:
             self.allapot = json.loads(ALLAPOT.read_text(encoding="utf-8-sig")) if ALLAPOT.exists() else {}

@@ -9,7 +9,8 @@ from tkinter import filedialog, ttk
 import tema as TM
 
 OSZLOPOK = (("fajta", "Típus", 190), ("reteg", "Réteg", 100), ("objektum", "Objektum", 150), ("pontszam", "Pontszám", 75),
-            ("geobj_id", "GEOBJ_ID", 125), ("y", "Y", 90), ("x", "X", 90), ("megjegyzes", "Megjegyzés", 420))
+            ("geobj_id", "GEOBJ_ID", 125), ("y", "Y", 90), ("x", "X", 90), ("megjegyzes", "Probléma", 380),
+            ("megoldas", "Megoldás", 420))
 MIND = "Minden tétel"
 
 
@@ -55,7 +56,7 @@ class ImportAblak(tk.Toplevel):
         self.lista = ttk.Treeview(k, columns=[c for c, _, _ in OSZLOPOK], show="headings", height=14)
         for c, t, w in OSZLOPOK:
             self.lista.heading(c, text=t)
-            self.lista.column(c, width=TM.P(w), anchor="e" if c in ("y", "x") else "w", stretch=c == "megjegyzes")
+            self.lista.column(c, width=TM.P(w), anchor="e" if c in ("y", "x") else "w", stretch=c in ("megjegyzes", "megoldas"))
         sb = ttk.Scrollbar(k, command=self.lista.yview)
         sx = ttk.Scrollbar(k, orient="horizontal", command=self.lista.xview)
         self.lista.configure(yscrollcommand=sb.set, xscrollcommand=sx.set)

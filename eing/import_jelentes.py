@@ -53,8 +53,24 @@ class Racs:
                         yield q, adat
 
 
+MEGOLDAS = {
+    ARVA: "Ha a pont nem kell, töröld; ha egy határ vagy épület töréspontja lenne, illeszd a határt a pontra "
+          "(Töréspont mozgatása, OSNAP: végpont). A kapott adatban maradhat, ha a változás nem érinti.",
+    ISMETLODO: "Két pont ugyanazon a helyen: a fölöslegeset töröld, a határok töréspontjai a megmaradóra mutassanak.",
+    PONTSZAM_DUPLA: "Két közeli pont azonos pontszámmal: az egyiket számozd át (adatlap), hogy egyértelmű legyen.",
+    TORES: "Vegyél fel részletpontot a töréspontba, vagy illeszd a töréspontot egy meglévő részletpontra.",
+    T_CSATLAKOZAS: "Szúrj be töréspontot a szomszéd határába ugyanebbe a pontba (Töréspont beszúrása, TB), hogy a két "
+                   "határ csatlakozzon.",
+    NEM_ILLESZKEDO: "A két töréspontot vond egy pontba: Töréspont mozgatása (TM) a másikra, bekapcsolt OSNAP mellett.",
+    ATFEDES: "Igazítsd a két földrészlet közös határát (Töréspont mozgatása), hogy ne fedjék egymást.",
+    HEZAG: "Zárd a hézagot: a határ töréspontjait illeszd a szomszéd töréspontjaira (Töréspont mozgatása).",
+    CIM_KIVUL: "Mozgasd a címkoordinátát a saját földrészletére, vagy javítsd a hrsz-ét az adatlapon.",
+    GEOM_NELKUL: "Az objektumnak nincs térképi helye: töröld, vagy rajzold meg a geometriáját.",
+}
+
+
 def _tetel(fajta, o, hely, megj, pontszam=""):
-    return {"fajta": fajta, "reteg": L.tipus(o.tipus) if o is not None else "", "objektum": L.objektum(o),
+    return {"fajta": fajta, "megoldas": MEGOLDAS.get(fajta, ""), "reteg": L.tipus(o.tipus) if o is not None else "", "objektum": L.objektum(o),
             "pontszam": pontszam or (o.get("PONTSZAM") or "" if o is not None else ""),
             "geobj_id": o.geobj_id if o is not None else "", "y": round(hely[0], 3) if hely else None,
             "x": round(hely[1], 3) if hely else None, "megjegyzes": megj, "obj": o}
