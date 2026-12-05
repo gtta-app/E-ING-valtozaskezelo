@@ -68,6 +68,19 @@ SZALAG_CSOPORTOK = (
         ("Töréspontok", (("tm", "Mozgat", "Töréspont mozgatása (TM)"), ("tb", "Beszúr", "Töréspont beszúrása (TB)"),
                          ("tt", "Töröl", "Töréspont törlése (TT)"),
                          ("@arva", "Árva pont", "Árva részletpontok törlése (egyik határhoz sem tartoznak)"))))),
+    ("Pontok és méretek", (
+        ("Pontok", (("@mert_be", "Mért pontok", "A terepi koordinátajegyzék betöltése (mért pontszámok)"),
+                    ("@azonositas", "Azonosítás", "Azonosítási tábla: új pontszám ↔ mért pontszám"),
+                    ("@atszamoz", "Átszámoz", "Az új részletpontok átszámozása (a kapott pontok nem változnak)"),
+                    ("@pontkod", "Pontkód", "Az új pontok kódja (OBJ_FELS, PONTKOD) a szerepük szerint"))),
+        ("Méretek", (("meret", "Térképi", "Térképi (számított) méret (DIM)"),
+                     ("meret_mert", "Mért", "Mért méret: a terepen mért érték (DIMM)"),
+                     ("meret_atvett", "Átvett", "Átvett méret korábbi munkarészből (DIMA)"),
+                     ("meret_kit", "Kitűzési", "Kitűzési méret (DIMK)"),
+                     ("@hatarok", "Új határok", "Az új határszakaszok méretezése (térképi méret)"),
+                     ("@ortogonalis", "Ortogonális", "Ortogonális méretezés a rajzolt alapvonalra"),
+                     ("@meretforma", "Formátum", "A méretfajták felirat-formátuma"))),
+        ("Feliratok", (("@felirat_auto", "Auto-felirat", "A pontszámok ütközésmentes elhelyezése (be/ki)"),)))),
     ("Ellenőrzés", (
         ("Ellenőrzés", (("@ellenoriz", "Ellenőriz", "Ellenőrzés futtatása (F9)"),
                         ("@kovetkezo", "Következő", "Ugrás a következő hibára"),
@@ -103,6 +116,8 @@ for _nev, _rov in (("vonal", "l line vonal"), ("tortvonal", "pl pline törtvonal
                    ("letor", "f fillet letör letor sarok"), ("felbont", "x explode felbont"),
                    ("tm", "tm töréspontmozgat"), ("tb", "tb töréspontbeszúr"), ("tt", "tt töréspontöröl"),
                    ("ck", "ck címkoordináta cimkoordinata"), ("ckm", "ckm címkoordinátaáthelyez"),
+                   ("meret_mert", "dimm mértméret"), ("meret_atvett", "dima átvettméret"),
+                   ("meret_kit", "dimk kitűzésiméret"), ("@atszamoz", "átszámoz atszamoz renum"),
                    ("@ellenoriz", "ell ellenőriz ellenoriz check"), ("@hrsz", "hrsz"), ("@arva", "árva arva"),
                    ("tavolsag", "di dist távolság tavolsag"), ("terulet", "aa area terület terulet"),
                    ("azonosit", "id azonosít azonosit"), ("lista", "li list lista"), ("ablak", "z zoom ablak"),
@@ -362,18 +377,53 @@ class PSzoveg(Parancs):
 
 
 class PMeret(Parancs):
+    """Méret két pont között. A fajta (térképi, mért, átvett, kitűzési) a réteget és a felirat alakját adja; a
+    mért / átvett / kitűzési méretnél a méretvonal után az érték is megadható (Enter: a számított)."""
     nev, kerdes = "Méret", "A méret első pontja:"
+    fajta = "terkepi"
+
+    def __init__(self, rl):
+        super().__init__(rl)
+        self.ertekre_var = False
+        self.d = 0.0
+        nev = C.MERET_FAJTAK[self.fajta][0].split(" (")[0]
+        self.nev = f"Méret ({nev.lower()})" if self.fajta != "terkepi" else "Méret"
 
     def pont(self, p):
+        if self.ertekre_var:
+            raise ValueError("Írd be a méret értékét méterben (pl. 12.34), vagy Enter: a számított érték.")
         self.pontok.append(p)
         if len(self.pontok) == 1:
-            self.rl.kerdes("Méret: második pont:")
+            self.rl.kerdes(f"{self.nev}: második pont:")
         elif len(self.pontok) == 2:
-            self.rl.kerdes("Méret: a méretvonal helye:")
+            self.rl.kerdes(f"{self.nev}: a méretvonal helye:")
         else:
-            p1, p2 = self.pontok[:2]
-            self.rl.hozzaad(C.meret(p1, p2, self._d(p), "MERET"))
-            self.rl.parancs_vege()
+            self.d = self._d(p)
+            if self.fajta == "terkepi":
+                self._kesz(None)
+                return
+            self.ertekre_var = True
+            h = math.dist(*self.pontok[:2])
+            self.rl.kerdes(f"{self.nev}: az érték (Enter: a számított {h:.2f}):")
+
+    def szamot_var(self):
+        return self.ertekre_var
+
+    def szam(self, x):
+        if x <= 0:
+            raise ValueError("A méret értéke pozitív szám (méter).")
+        self._kesz(x)
+
+    def enter(self):
+        if self.ertekre_var:
+            self._kesz(None)
+        else:
+            super().enter()
+
+    def _kesz(self, ertek):
+        p1, p2 = self.pontok[:2]
+        self.rl.hozzaad(C.meret(p1, p2, self.d, fajta=self.fajta, ertek=ertek))
+        self.rl.parancs_vege()
 
     def _d(self, p):
         p1, p2 = self.pontok[:2]
@@ -389,8 +439,20 @@ class PMeret(Parancs):
         if len(self.pontok) == 1:
             return [C.vonal([self.pontok[0], k])]
         if len(self.pontok) == 2:
-            return [C.meret(self.pontok[0], self.pontok[1], self._d(k))]
+            return [C.meret(self.pontok[0], self.pontok[1], self._d(k), fajta=self.fajta)]
         return []
+
+
+class PMeretMert(PMeret):
+    fajta = "mert"
+
+
+class PMeretAtvett(PMeret):
+    fajta = "atvett"
+
+
+class PMeretKituzesi(PMeret):
+    fajta = "kituzesi"
 
 
 # ---- módosító parancsok (kijelöléssel)
@@ -857,7 +919,8 @@ PARANCSOK = {"vonal": PVonal, "tortvonal": PTortvonal, "sokszog": PSokszog, "teg
              "iv": PIv, "pont": PPont, "szoveg": PSzoveg, "meret": PMeret, "torol": PTorol, "mozgat": PMozgat,
              "masol": PMasol, "forgat": PForgat, "tukroz": PTukroz, "leptek": PLeptek, "eltol": PEltol, "vag": PVag,
              "hosszabbit": PHosszabbit, "letor": PLetor, "felbont": PFelbont, "tm": PTM, "tb": PTB, "tt": PTT,
-             "ck": PCimkoord, "ckm": PCimkoordAthelyez,
+             "ck": PCimkoord, "ckm": PCimkoordAthelyez, "meret_mert": PMeretMert, "meret_atvett": PMeretAtvett,
+             "meret_kit": PMeretKituzesi,
              "tavolsag": PTavolsag, "terulet": PTerulet, "azonosit": PAzonosit, "lista": PLista, "ablak": PAblak}
 
 
@@ -879,6 +942,7 @@ class Rajzlap(ttk.Frame):
         self.polar_lepes = 15.0
         self.racs = tk.BooleanVar(value=False)
         self.tulajdonsag = tk.BooleanVar(value=False)
+        self.felirat_auto = tk.BooleanVar(value=True)              # pontszámok ütközésmentes elhelyezése
         self.nezet = None
         self.nezetek = []
         self.kurzor = None
@@ -2075,7 +2139,7 @@ class Rajzlap(ttk.Frame):
             if ang > 90 or ang < -90:
                 ang += 180
             x, y = self._kep(*c)
-            v.create_text(x, y - 2, text=f"{C.hossz(e):.2f}", anchor="s", angle=ang, fill=szin,
+            v.create_text(x, y - 2, text=C.meret_szoveg(e), anchor="s", angle=ang, fill=szin,
                           font=("Segoe UI", 9, "bold"), tags=tags)
 
     def _eing_rajz(self, m, e0, e1, n0, n1):
@@ -2139,6 +2203,7 @@ class Rajzlap(ttk.Frame):
                     v.create_text(x, y + 14, text=f"{o.get('ALATORES') or ''} {K.MUVAG_ROVID.get(o.szam('MUVEL_AG'), '')}".strip(),
                                   fill=Z["halvany"], font=("Segoe UI", 7))
         if R["reszletpont"].get() and m > 0.8:
+            cimkek = []
             for o, gy, bb in tetel:
                 if o.tipus != "RESZLETPONTOK":
                     continue
@@ -2148,8 +2213,22 @@ class Rajzlap(ttk.Frame):
                     szin = Z["kiemelo"]
                     v.create_oval(x - 6, y - 6, x + 6, y + 6, outline=szin, width=2)
                 v.create_oval(x - 2, y - 2, x + 2, y + 2, fill=szin, outline="")
-                if R["pontszam"].get() and m > 7:
-                    v.create_text(x + 4, y - 6, text=o.get("PONTSZAM") or "", anchor="w", fill=szin, font=("Segoe UI", 7))
+                if R["pontszam"].get() and m > 7 and o.get("PONTSZAM"):
+                    cimkek.append((x, y, o.get("PONTSZAM"), szin))
+            if cimkek and self.felirat_auto.get() and len(cimkek) <= 3000:
+                from . import pontok as PO
+                szak = []
+                for o, gy, bb in tetel:
+                    if o.tipus in ("FOLDRESZLETEK", "EPULETEK") and gy and not isinstance(gy, tuple):
+                        for r_ in gy:
+                            q = [self._kep(*p_) for p_ in r_]
+                            szak += list(zip(q, q[1:] + q[:1]))
+                helyek = PO.felirat_helyek([(x, y, 5.5 * len(t) + 2, 10) for x, y, t, _ in cimkek], szak, r=3, y_fel=False)
+                for (x, y, t, szin), (cx, cy) in zip(cimkek, helyek):
+                    v.create_text(cx, cy, text=t, anchor="center", fill=szin, font=("Segoe UI", 7))
+            else:
+                for x, y, t, szin in cimkek:
+                    v.create_text(x + 4, y - 6, text=t, anchor="w", fill=szin, font=("Segoe UI", 7))
         if R["cimkoord"].get():
             for o, gy, bb in tetel:
                 if o.tipus == "CIMKOORDINATA":

@@ -152,6 +152,40 @@ def _rajzolok():
                                      vonal(d, k, s, a, [(7, 21), (7, 14), (17, 14), (17, 21)], 1.4))
     R["@dxf"] = lambda d, k, s, a: (vonal(d, k, s, a, [(5, 2), (15, 2), (20, 7), (20, 22), (5, 22)], 1.5, True),
                                     vonal(d, k, a, a, [(8, 18), (11, 11), (14, 15), (17, 9)], 1.6))
+    # ---- pontok és méretek
+    def meretjel(d, k, s, a, szin2):
+        vonal(d, k, s, a, [(3, 16), (21, 16)], 1.3)
+        vonal(d, k, s, a, [(3, 11), (3, 21)], 1.1)
+        vonal(d, k, s, a, [(21, 11), (21, 21)], 1.1)
+        return szin2
+    R["meret_mert"] = lambda d, k, s, a: (meretjel(d, k, s, a, a), vonal(d, k, a, a, [(7, 10), (17, 10)], 1.6),
+                                          pont(d, k, a, 12, 5, 1.8))
+    R["meret_atvett"] = lambda d, k, s, a: (meretjel(d, k, s, a, a), vonal(d, k, a, a, [(8, 4), (7, 4), (7, 12), (8, 12)], 1.4),
+                                            vonal(d, k, a, a, [(16, 4), (17, 4), (17, 12), (16, 12)], 1.4),
+                                            vonal(d, k, a, a, [(10, 8), (14, 8)], 1.4))
+    R["meret_kit"] = lambda d, k, s, a: (meretjel(d, k, s, a, a), vonal(d, k, a, a, [(12, 2), (12, 11)], 1.6),
+                                         vonal(d, k, a, a, [(8, 5), (12, 11), (16, 5)], 1.4))
+    R["@hatarok"] = lambda d, k, s, a: (vonal(d, k, s, a, [(3, 20), (3, 9), (21, 9), (21, 20)], 1.6),
+                                        vonal(d, k, a, a, [(3, 4), (21, 4)], 1.3), vonal(d, k, a, a, [(3, 2), (3, 6)], 1.1),
+                                        vonal(d, k, a, a, [(21, 2), (21, 6)], 1.1))
+    R["@ortogonalis"] = lambda d, k, s, a: (vonal(d, k, s, a, [(2, 19), (22, 19)], 1.6), pont(d, k, a, 15, 7, 2.2),
+                                            vonal(d, k, a, a, [(15, 7), (15, 19)], 1.2), vonal(d, k, a, a, [(15, 16), (12, 16), (12, 19)], 1.0))
+    R["@meretforma"] = lambda d, k, s, a: (vonal(d, k, s, a, [(3, 19), (21, 19)], 1.3), vonal(d, k, a, a, [(6, 4), (4, 9), (6, 14)], 1.5),
+                                           vonal(d, k, a, a, [(18, 4), (20, 9), (18, 14)], 1.5), vonal(d, k, s, a, [(9, 9), (15, 9)], 1.5))
+    R["@mert_be"] = lambda d, k, s, a: ([pont(d, k, a, x, y, 1.8) for x, y in ((5, 6), (13, 9), (8, 15), (18, 17))],
+                                        nyil(d, k, s, 19, 3, 19, 11, 1.4), vonal(d, k, s, a, [(15, 21), (23, 21)], 1.2))
+    R["@azonositas"] = lambda d, k, s, a: (vonal(d, k, s, a, [(3, 4), (21, 4), (21, 20), (3, 20)], 1.4, True),
+                                           vonal(d, k, s, a, [(12, 4), (12, 20)], 1.1),
+                                           [vonal(d, k, a, a, [(5, y), (10, y)], 1.3) for y in (9, 14)],
+                                           [vonal(d, k, a, a, [(14, y), (19, y)], 1.3) for y in (9, 14)])
+    R["@atszamoz"] = lambda d, k, s, a: (vonal(d, k, s, a, [(4, 5), (4, 11)], 1.6), vonal(d, k, s, a, [(2.5, 6.5), (4, 5)], 1.4),
+                                         nyil(d, k, a, 8, 8, 15, 8, 1.4), vonal(d, k, a, a, [(17, 6), (20, 5), (20, 11)], 1.6),
+                                         vonal(d, k, s, a, [(3, 17), (21, 17)], 1.1), pont(d, k, a, 12, 17, 2))
+    R["@pontkod"] = lambda d, k, s, a: (pont(d, k, a, 6, 17, 2.4), vonal(d, k, s, a, [(10, 7), (21, 7), (21, 13), (10, 13)], 1.3, True),
+                                        vonal(d, k, a, a, [(12, 10), (19, 10)], 1.2), vonal(d, k, s, a, [(6, 17), (10, 13)], 1.1))
+    R["@felirat_auto"] = lambda d, k, s, a: (pont(d, k, s, 7, 15, 2), pont(d, k, s, 15, 12, 2),
+                                             vonal(d, k, a, a, [(9, 9), (13, 9)], 1.5), vonal(d, k, a, a, [(17, 7), (21, 7)], 1.5),
+                                             vonal(d, k, a, a, [(9, 20), (14, 20)], 1.5))
     R["_visszavon"] = lambda d, k, s, a: (iv(d, k, s, 13, 13, 7, 180, 420, 1.8), nyil(d, k, a, 7, 13, 6, 17))
     R["_ujra"] = lambda d, k, s, a: (iv(d, k, s, 11, 13, 7, 120, 360, 1.8), nyil(d, k, a, 17, 13, 18, 17))
     return R

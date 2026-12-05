@@ -61,7 +61,8 @@ hivott = []
 eredeti = {}
 for nev in ("osztas_ablak", "hrsz_ablak", "_kijelolt_adatai", "epulet_torol", "cimkoord_torol", "arva_torol",
             "ellenoriz", "kovetkezo_hiba", "import_osszesito", "vazrajz", "koord_jegyzek", "ment", "dxf_ki",
-            "tipus_valaszt", "rajztipus"):
+            "tipus_valaszt", "rajztipus", "koord_be", "azonositas_ablak", "atszamoz_ablak", "pontkod_ablak",
+            "hatarok_meretezese", "ortogonalis_meretezes", "meretforma_ablak", "felirat_auto_valt"):
     eredeti[nev] = getattr(L, nev)
     setattr(L, nev, lambda *a, _n=nev: hivott.append(_n))
 ut = os.path.join(os.environ.get("TEMP", "."), "t_eing_szalag_minta.gml")
@@ -73,7 +74,8 @@ for k in (k for _, csop in RL.SZALAG_CSOPORTOK for _, g in csop for k, _, _ in g
     L.rl.inditas(k)
 ell(set(hivott) >= {"osztas_ablak", "hrsz_ablak", "_kijelolt_adatai", "epulet_torol", "cimkoord_torol", "arva_torol",
                     "ellenoriz", "kovetkezo_hiba", "import_osszesito", "vazrajz", "koord_jegyzek", "ment", "dxf_ki",
-                    "tipus_valaszt", "rajztipus"}, "minden szalaggomb a saját műveletét indítja")
+                    "tipus_valaszt", "rajztipus", "koord_be", "azonositas_ablak", "atszamoz_ablak", "pontkod_ablak",
+                    "hatarok_meretezese", "ortogonalis_meretezes", "meretforma_ablak", "felirat_auto_valt"}, "minden szalaggomb a saját műveletét indítja")
 for nev, fn in eredeti.items():
     setattr(L, nev, fn)
 L.megnyit(ut)

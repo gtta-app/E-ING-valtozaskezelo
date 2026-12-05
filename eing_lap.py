@@ -171,6 +171,7 @@ class EingLap(ttk.Frame):
         for gyors, p in (("<Control-o>", self.megnyit), ("<Control-s>", self.ment), ("<F9>", self.ellenoriz)):
             self.bind_all(gyors, lambda e, p=p: p() if self.winfo_ismapped() else None, add="+")
         self._lepesek_frissit()
+        self.after_idle(self.meretforma_betolt)
 
     def _menusor(self, sav):
         """A modul saját menüsora (Fájl, Szerkesztés, Nézet, Terület, Épület, Ellenőrzés, Vázrajz, Eszközök)."""
@@ -233,7 +234,11 @@ class EingLap(ttk.Frame):
                        ("Letöltések figyelése (új adatszolgáltatás)", self.letoltes_figyeles, "kapcsolo:figyel"), None,
                        ("Igénylések naplója…", self.igenyles_naplo, None))),
             ("Eszközök", (("Szöveges parancs…", self.szoveges_parancs, None),
-                          ("Pontok vonallá (pontszámokból)…", self.pontszam_ablak, None))),
+                          ("Pontok vonallá (pontszámokból)…", self.pontszam_ablak, None), None,
+                          ("Azonosítási tábla (új ↔ mért pontszám)…", self.azonositas_ablak, None),
+                          ("Új pontok átszámozása…", self.atszamoz_ablak, None),
+                          ("Pontkódolás (új pontok)…", self.pontkod_ablak, None), None,
+                          ("Méretfajták formátuma…", self.meretforma_ablak, None))),
         )
         self.terulet_mod = tk.StringVar(value="raosztas")
         self.figyel_v = tk.BooleanVar(value=False)
@@ -410,7 +415,7 @@ class EingLap(ttk.Frame):
         if not ut:
             return
         try:
-            nu, nm = EZ.koordinatajegyzek_xlsx(self.a, ut, self.sz.terulet_tabla)
+            nu, nm = EZ.koordinatajegyzek_xlsx(self.a, ut, self.sz.terulet_tabla, mert=self.kulso_pontok)
         except OSError as e:
             messagebox.showerror("Koordinátajegyzék", _LR.hibauzenet(e, "koordinata"), parent=self)
             return
@@ -1487,6 +1492,9 @@ class EingLap(ttk.Frame):
         """A rajzlap szalagjának „@” gombjai (E-ING objektumok, Ellenőrzés fül)."""
         if k.startswith("rt_"):
             return self.rajztipus(k[3:])
+        if k in ("mert_be", "meretforma", "felirat_auto"):
+            return {"mert_be": self.koord_be, "meretforma": self.meretforma_ablak,
+                    "felirat_auto": self.felirat_auto_valt}[k]()
         if not self._van():
             return
         egyszeru = {"egyesites": "egyesites", "felosztas": "felosztas", "hatarrendezes": "hatarrendezes",
@@ -1499,7 +1507,10 @@ class EingLap(ttk.Frame):
         {"osztas": self.osztas_ablak, "hrsz": self.hrsz_ablak, "adatok": self._kijelolt_adatai,
          "epulet_torol": self.epulet_torol, "ck_torol": self.cimkoord_torol, "arva": self.arva_torol,
          "ellenoriz": self.ellenoriz, "kovetkezo": self.kovetkezo_hiba, "import": self.import_osszesito,
-         "vazrajz": self.vazrajz, "koord": self.koord_jegyzek, "ment": self.ment, "dxf": self.dxf_ki}[k]()
+         "vazrajz": self.vazrajz, "koord": self.koord_jegyzek, "ment": self.ment, "dxf": self.dxf_ki,
+         "mert_be": self.koord_be, "azonositas": self.azonositas_ablak, "atszamoz": self.atszamoz_ablak,
+         "pontkod": self.pontkod_ablak, "hatarok": self.hatarok_meretezese, "ortogonalis": self.ortogonalis_meretezes,
+         "meretforma": self.meretforma_ablak, "felirat_auto": self.felirat_auto_valt}[k]()
 
     def _szerk(self, fn, *args):
         """Egy szerkesztő-művelet visszavonhatóan; a hiba üzenete Probléma + Megoldás formában az állapotsorba
@@ -1518,6 +1529,216 @@ class EingLap(ttk.Frame):
         self._naplo("".join(f"  {s}\n" for s in self.sz.naplo[elotte:]))
         self._frissit()
         return ered if ered is not None else True
+
+    # ================================================================ pontok és méretek
+    def _uzenet(self, problema, megoldas, cim="E-ING"):
+        messagebox.showinfo(cim, f"Probléma: {problema}\n\nMegoldás: {megoldas}", parent=self)
+
+    def azonositas_ablak(self):
+        """Azonosítási tábla: az új részletpontok új pontszáma és a betöltött terepi koordinátajegyzék mért
+        pontszáma (koordináta-egyezés 2 cm-en belül). A szerkesztett pontnak nincs mért pontszáma."""
+        if not self._van():
+            return
+        from eing import pontok as PO
+        uj = PO.uj_pontok(self.a)
+        if not uj:
+            return self._uzenet("a változásban még nincs új részletpont.",
+                                "hajts végre egy változást (pl. felosztás) vagy vegyél fel épületet – a töréspontokban "
+                                "a program új részletpontot vesz fel.")
+        if not self.kulso_pontok:
+            return self._uzenet("nincs betöltve a terepi (mért) koordinátajegyzék, így nincs mihez azonosítani.",
+                                "Pontok és méretek › Mért pontok: válaszd ki a mérés koordinátajegyzékét (txt, csv).")
+        sorok = PO.azonositas(self.a, self.kulso_pontok)
+        sz = PO.szerepek(self.a, uj)
+        nevek = dict(PO.SZEREPEK)
+        w, f = self._parbeszed("Azonosítási tábla (új pontszám ↔ mért pontszám)")
+        mert_db = sum(1 for s in sorok if s["mert"])
+        ttk.Label(f, text=f"{len(sorok)} új pont, ebből {mert_db} mért, {len(sorok) - mert_db} szerkesztett (a mért "
+                          "koordinátajegyzékben nincs 2 cm-en belül pont).", style="CardMuted.TLabel",
+                  wraplength=620).pack(anchor="w", pady=(0, 6))
+        oszl = (("uj", "Új pontszám", 90), ("mert", "Mért pontszám", 100), ("d", "Eltérés (cm)", 80), ("y", "Y", 100),
+                ("x", "X", 100), ("sz", "Szerep", 200))
+        t = ttk.Treeview(f, columns=[c for c, _, _ in oszl], show="headings", height=16)
+        for c, cim, sz_ in oszl:
+            t.heading(c, text=cim)
+            t.column(c, width=sz_, anchor="w")
+        adat = []
+        for s in sorted(sorok, key=lambda s: PO._szamkulcs(s["pontszam"])):
+            g = s["obj"].geometria
+            sor = (s["pontszam"], s["mert"] or "– (szerkesztett)", "" if s["d"] is None else f"{s['d'] * 100:.1f}",
+                   f"{g[0]:.2f}", f"{g[1]:.2f}", nevek[sz[id(s["obj"])]])
+            adat.append(sor)
+            t.insert("", "end", values=sor)
+        t.pack(fill="both", expand=True)
+        gombok = ttk.Frame(f)
+        gombok.pack(fill="x", pady=(8, 0))
+
+        def masol():
+            self.clipboard_clear()
+            self.clipboard_append("\n".join("\t".join(map(str, s)) for s in [[c for _, c, _ in oszl]] + adat))
+
+        def ment():
+            ut = filedialog.asksaveasfilename(parent=w, title="Azonosítási tábla", defaultextension=".csv",
+                                              initialfile="azonositasi_tabla.csv", filetypes=[("CSV", "*.csv")])
+            if ut:
+                try:
+                    with open(ut, "w", encoding="utf-8-sig", newline="") as fh:
+                        fh.write("\n".join(";".join(map(str, s)) for s in [[c for _, c, _ in oszl]] + adat) + "\n")
+                except OSError as e:
+                    messagebox.showerror("Azonosítási tábla", _LR.hibauzenet(e, "muvelet"), parent=w)
+        ttk.Button(gombok, text="Másolás", command=masol).pack(side="left")
+        ttk.Button(gombok, text="Mentés CSV-be…", command=ment).pack(side="left", padx=6)
+        ttk.Button(gombok, text="Bezárás", command=w.destroy).pack(side="right")
+        self._azonositas_ablak = w
+
+    def atszamoz_ablak(self):
+        """Az új részletpontok átszámozása – a kapott pontok pontszáma nem változik."""
+        if not self._van():
+            return
+        from eing import pontok as PO
+        uj = PO.uj_pontok(self.a)
+        if not uj:
+            return self._uzenet("nincs új részletpont, amit át lehetne számozni.",
+                                "előbb hajts végre egy változást; a kapott (adatszolgáltatásbeli) pontokhoz a program "
+                                "szándékosan nem nyúl.")
+        kapott = [int(o.get("PONTSZAM")) for o in self.a.tipusu("RESZLETPONTOK")
+                  if self.a.allapot(o) != "uj" and (o.get("PONTSZAM") or "").isdigit()]
+        javasolt = (max(kapott) + 1) if kapott and max(kapott) < 10 ** 7 else 1
+        w, f = self._parbeszed("Új pontok átszámozása")
+        ttk.Label(f, text=f"{len(uj)} új részletpont. A kapott pontok pontszáma nem változik, és az új számok "
+                          "kikerülik őket.", style="CardMuted.TLabel", wraplength=460).grid(row=0, column=0,
+                                                                                           columnspan=2, sticky="w")
+        kezdo = tk.StringVar(value=str(javasolt))
+        mod = tk.StringVar(value="eszak")
+        mert_v = tk.BooleanVar(value=bool(self.kulso_pontok))
+        ttk.Label(f, text="Kezdő pontszám").grid(row=1, column=0, sticky="w", pady=(10, 2))
+        ttk.Entry(f, textvariable=kezdo, width=14).grid(row=1, column=1, sticky="w", pady=(10, 2))
+        ttk.Label(f, text="Sorrend").grid(row=2, column=0, sticky="nw", pady=2)
+        rf = ttk.Frame(f)
+        rf.grid(row=2, column=1, sticky="w")
+        for v_, t_ in (("eszak", "északról délre (sávonként nyugatról keletre)"), ("nyugat", "nyugatról keletre"),
+                       ("jelenlegi", "a mostani pontszámok sorrendjében")):
+            ttk.Radiobutton(rf, text=t_, value=v_, variable=mod).pack(anchor="w")
+        ttk.Checkbutton(f, text="A mért pont a mért pontszámát kapja (ha szám, és még szabad)", variable=mert_v,
+                        state="normal" if self.kulso_pontok else "disabled").grid(row=3, column=0, columnspan=2,
+                                                                                  sticky="w", pady=(8, 0))
+        eredmeny = {}
+
+        def ok():
+            if not kezdo.get().strip().isdigit():
+                messagebox.showwarning("Átszámozás", "Probléma: a kezdő pontszám nem pozitív egész szám.\n\n"
+                                       "Megoldás: írj be egy számot (pl. 1001).", parent=w)
+                return
+            self._pillanat()
+            lista = PO.atszamoz(self.a, int(kezdo.get()), mod.get(), self.kulso_pontok, mert_v.get())
+            valt = [x for x in lista if x[0] != x[1]]
+            self._naplo(f"  Átszámozás: {len(valt)} új pont kapott új pontszámot (kezdő: {kezdo.get()}).\n")
+            eredmeny["n"] = len(valt)
+            w.destroy()
+            self._frissit()
+        g = ttk.Frame(f)
+        g.grid(row=9, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        ttk.Button(g, text="Átszámozás", style="Accent.TButton", command=ok).pack(side="left")
+        ttk.Button(g, text="Mégse", command=w.destroy).pack(side="left", padx=(6, 0))
+        self._atszamoz_ok = ok
+        self._atszamoz_valtozok = (kezdo, mod, mert_v)
+        return eredmeny
+
+    def _kod_szabaly(self):
+        from eing import pontok as PO
+        alap = PO.kod_javaslat(self.a, (self.sz.pont_obj_fels, self.sz.pont_kod)) if self.a is not None else {}
+        mentett = self._eing_all().get("pontkod_szabaly") or {}
+        return {k: tuple(mentett.get(k) or alap.get(k) or ("", "")) for k, _ in PO.SZEREPEK}
+
+    def pontkod_ablak(self):
+        """Pontkódolás: az új részletpontok objektumféleségét és pontkódját a szerepük (határpont, épületpont,
+        közös) szerint adja meg. A javaslat a kapott adatszolgáltatás azonos szerepű pontjaiból származik."""
+        if not self._van():
+            return
+        from eing import pontok as PO
+        szabaly = self._kod_szabaly()
+        ac = sorted(k for k in EK.obj_fels() if k.startswith("AC"))
+        w, f = self._parbeszed("Pontkódolás (az új részletpontok)")
+        ttk.Label(f, text="A javaslat a kapott adatszolgáltatásból származik: az azonos szerepű pontok leggyakoribb "
+                          "objektumféleség- és pontkódja. A pontkód jelentése irodánként / feladatonként eltérhet – "
+                          "ellenőrizd. A kapott pontok kódja nem változik.", style="CardMuted.TLabel",
+                  wraplength=560, justify="left").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 8))
+        for j, c in enumerate(("Szerep", "Objektumféleség", "Pontkód")):
+            ttk.Label(f, text=c, style="CardMuted.TLabel").grid(row=1, column=j, sticky="w")
+        vv = {}
+        for i, (k, nev) in enumerate(PO.SZEREPEK, 2):
+            ttk.Label(f, text=nev).grid(row=i, column=0, sticky="w", pady=2, padx=(0, 10))
+            of, pk = tk.StringVar(value=szabaly[k][0]), tk.StringVar(value=szabaly[k][1])
+            ttk.Combobox(f, textvariable=of, values=ac, width=8).grid(row=i, column=1, sticky="w", pady=2)
+            ttk.Entry(f, textvariable=pk, width=10).grid(row=i, column=2, sticky="w", pady=2, padx=(8, 0))
+            vv[k] = (of, pk)
+        auto = tk.BooleanVar(value=self.sz.kod_szabaly is not None)
+        ttk.Checkbutton(f, text="Az ezután felvett új pontok is így kódolódjanak", variable=auto).grid(
+            row=9, column=0, columnspan=3, sticky="w", pady=(8, 0))
+
+        def ok():
+            uj = {k: (of.get().strip(), pk.get().strip()) for k, (of, pk) in vv.items()}
+            rossz = [k for k, (of, pk) in uj.items() if pk and not pk.isdigit()]
+            if rossz:
+                messagebox.showwarning("Pontkódolás", "Probléma: a pontkód csak számjegyekből állhat.\n\n"
+                                       "Megoldás: írj be számot (pl. 4236), vagy hagyd üresen a mezőt.", parent=w)
+                return
+            self._eing_all()["pontkod_szabaly"] = {k: list(v) for k, v in uj.items()}
+            self.sz.kod_szabaly = uj if auto.get() else None
+            self._pillanat()
+            n = PO.pontkodolas(self.a, uj)
+            self._naplo(f"  Pontkódolás: {n} új pont kódja módosult.\n")
+            w.destroy()
+            self._frissit()
+        g = ttk.Frame(f)
+        g.grid(row=10, column=0, columnspan=3, sticky="e", pady=(12, 0))
+        ttk.Button(g, text="Alkalmazás", style="Accent.TButton", command=ok).pack(side="left")
+        ttk.Button(g, text="Mégse", command=w.destroy).pack(side="left", padx=(6, 0))
+        self._pontkod_ok = ok
+        self._pontkod_valtozok = vv
+
+    def meretforma_betolt(self):
+        from eing import cad as CAD
+        for k, v in (self._eing_all().get("meret_forma") or {}).items():
+            if k in CAD.MERET_FORMA and isinstance(v, str):
+                CAD.MERET_FORMA[k] = v
+
+    def meretforma_ablak(self):
+        """A méretfajták felirat-formátuma ({} helyére kerül az érték): pl. térképi „({})”, mért „{}”."""
+        from eing import cad as CAD
+        self.meretforma_betolt()
+        w, f = self._parbeszed("Méretfajták")
+        ttk.Label(f, text="A {} helyére kerül a méret értéke két tizedesre. Minden fajta saját rétegre kerül (a DXF-ben "
+                          "is), így a vázrajzon és a mérési vázlaton külön kapcsolható.", style="CardMuted.TLabel",
+                  wraplength=480, justify="left").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 8))
+        vv = {}
+        for i, (k, (nev, reteg, _)) in enumerate(CAD.MERET_FAJTAK.items(), 1):
+            ttk.Label(f, text=nev).grid(row=i, column=0, sticky="w", pady=2, padx=(0, 10))
+            v_ = tk.StringVar(value=CAD.MERET_FORMA[k])
+            ttk.Entry(f, textvariable=v_, width=12).grid(row=i, column=1, sticky="w")
+            ttk.Label(f, text=reteg, style="CardMuted.TLabel").grid(row=i, column=2, sticky="w", padx=(8, 0))
+            vv[k] = v_
+
+        def ok():
+            uj = {k: v_.get().strip() or "{}" for k, v_ in vv.items()}
+            CAD.MERET_FORMA.update(uj)
+            self._eing_all()["meret_forma"] = uj
+            w.destroy()
+            self.rajzol()
+        g = ttk.Frame(f)
+        g.grid(row=9, column=0, columnspan=3, sticky="e", pady=(12, 0))
+        ttk.Button(g, text="Mentés", style="Accent.TButton", command=ok).pack(side="left")
+        ttk.Button(g, text="Alapértékek", command=lambda: [v_.set(CAD.MERET_FAJTAK[k][2]) for k, v_ in vv.items()]).pack(
+            side="left", padx=(6, 0))
+        ttk.Button(g, text="Mégse", command=w.destroy).pack(side="left", padx=(6, 0))
+        self._meretforma_ok = ok
+        self._meretforma_valtozok = vv
+
+    def felirat_auto_valt(self):
+        self.rl.felirat_auto.set(not self.rl.felirat_auto.get())
+        self.rl.allapot("Pontszámok automatikus elhelyezése: " + ("bekapcsolva" if self.rl.felirat_auto.get()
+                                                                   else "kikapcsolva (a pont jobb felső oldalán)"))
+        self.rajzol()
 
     def cimkoord_uj(self, p):
         if not self._van():

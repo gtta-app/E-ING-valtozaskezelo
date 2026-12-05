@@ -137,7 +137,7 @@ def segedrajz_dxfbe(doc, ents):
             ang = math.degrees(math.atan2(b_[1] - a_[1], b_[0] - a_[0]))
             if ang > 90 or ang < -90:
                 ang += 180
-            msp.add_text(f"{C.hossz(e):.2f}", height=0.8, rotation=ang, dxfattribs=att).set_placement(c)
+            msp.add_text(C.meret_szoveg(e), height=0.8, rotation=ang, dxfattribs=att).set_placement(c)
 
 
 def dxf_segedrajz(ut):

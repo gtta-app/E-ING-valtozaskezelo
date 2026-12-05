@@ -89,13 +89,30 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim=""):
                     l.szoveg(*p(c.x, c.y), o.get("FELIRAT") or o.get("HRSZ"), 9 if all_ != "valtozatlan" else 7.5,
                              all_ != "valtozatlan", "kozep", szin)
         if R["reszletpont"].get() and M <= 2000:
+            cimkek = []
             for o in a.tipusu("RESZLETPONTOK"):
                 g = o.geometria
                 if g:
                     x, y = p(*g)
                     l.kor(x, y, 0.35, 0.12)
-                    if R["pontszam"].get() and M <= 1000:
-                        l.szoveg(x + 0.6, y + 0.4, o.get("PONTSZAM") or "", 5)
+                    if R["pontszam"].get() and M <= 1000 and o.get("PONTSZAM") and rx0 <= x <= rx1 and ry0 <= y <= ry1:
+                        cimkek.append((x, y, o.get("PONTSZAM")))
+            auto = getattr(rl, "felirat_auto", None)
+            if cimkek and auto is not None and auto.get():
+                from . import pontok as PO
+                szak = []
+                for o in a.tipusu("FOLDRESZLETEK", "EPULETEK"):
+                    for r_ in (o.geometria or []) if not isinstance(o.geometria, tuple) else []:
+                        q = [p(*p_) for p_ in r_]
+                        szak += [(u, w) for u, w in zip(q, q[1:] + q[:1])
+                                 if not (max(u[0], w[0]) < rx0 or min(u[0], w[0]) > rx1 or max(u[1], w[1]) < ry0
+                                         or min(u[1], w[1]) > ry1)]
+                helyek = PO.felirat_helyek([(x, y, 0.95 * len(t) + 0.3, 1.8) for x, y, t in cimkek], szak, r=0.5)
+                for (x, y, t), (cx, cy) in zip(cimkek, helyek):
+                    l.szoveg(cx, cy - 0.65, t, 5, igazit="kozep")
+            else:
+                for x, y, t in cimkek:
+                    l.szoveg(x + 0.6, y + 0.4, t, 5)
     # ---- segédrajz
     for e in rl.ent:
         if not rl.lathato(e):
@@ -126,7 +143,7 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim=""):
             if ang > 90 or ang < -90:
                 ang += 180
             x, y = p(*c)
-            l.szoveg(x, y + 0.8, f"{C.hossz(e):.2f}", 7, igazit="kozep", szin=szin, forgas=ang)
+            l.szoveg(x, y + 0.8, C.meret_szoveg(e), 7, igazit="kozep", szin=szin, forgas=ang)
     l.vissza()
     # ---- északjel, léptékvonal, szövegmező
     ex, ey = rx1 - 10, ry1 - 18

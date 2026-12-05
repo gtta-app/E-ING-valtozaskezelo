@@ -45,6 +45,7 @@ class Szerkeszto:
         # összege); "gyujto" – minden földrészlet a saját műszaki területét kapja, az eltérés a községi gyűjtőbe kerül
         self.terulet_mod = "raosztas"
         self.terulet_tabla = []           # területszámítás: hrsz, műszaki, előzetes (E), javítás (J), végleges (V)
+        self.kod_szabaly = None           # {szerep: (OBJ_FELS, PONTKOD)} – ha meg van adva, az új pontok így kódolódnak
 
     def _jogi_teruletek(self, hrszek, muszaki, regi_ossz):
         """Egész m²-es jogi területek a műszaki (számított) területekből a terulet_mod szerint; a sorokat a
@@ -628,6 +629,9 @@ class Szerkeszto:
                 uj += 1
         if uj:
             self._log(f"{uj} új részletpont a töréspontokban")
+            if self.kod_szabaly:
+                from . import pontok as PO
+                PO.pontkodolas(a, self.kod_szabaly)
         return uj
 
 

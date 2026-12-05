@@ -179,8 +179,8 @@ Színek: zöld az új, narancs a módosított, piros szaggatott a megszűnő obj
 
 #### Szalag és parancsok
 
-A parancsok a szalag füleiről (Rajzolás, Módosítás, E-ING objektumok, Ellenőrzés, Lekérdezés, Nézet) vagy a
-parancssorból indíthatók, magyar névvel vagy a CAD-programokban megszokott rövidítéssel (kis- és nagybetű mindegy).
+A parancsok a szalag füleiről (Rajzolás, Módosítás, E-ING objektumok, Pontok és méretek, Ellenőrzés,
+Lekérdezés, Nézet) vagy a parancssorból indíthatók, magyar névvel vagy a CAD-programokban megszokott rövidítéssel (kis- és nagybetű mindegy).
 A szalagon minden gombnak ikonja van; ha az egeret a gomb fölött tartod, megjelenik, mit csinál.
 
 Az **E-ING objektumok** fül csoportjai:
@@ -195,6 +195,31 @@ Az **E-ING objektumok** fül csoportjai:
   sorszám is igazodik. Töröl – a kijelölt címkoordináta.
 - **Töréspontok:** Mozgat (`TM`), Beszúr (`TB`), Töröl (`TT`), Árva pont (az ebben a változásban felvett, sehol nem
   használt részletpontok törlése; a kapott adatszolgáltatás árva pontjait az Import-összesítő mutatja).
+
+A **Pontok és méretek** fül:
+
+- **Mért pontok:** a terepi koordinátajegyzék betöltése (txt, csv). Ebből jön a mért pontszám.
+- **Azonosítás:** az új részletpontok táblája: új pontszám ↔ mért pontszám (2 cm-en belüli koordináta-egyezés),
+  eltérés, szerep. Amelyik pontnak nincs mért párja, az szerkesztett pont. Másolható, CSV-be menthető.
+- **Átszámoz:** csak az új (a változásban felvett) részletpontokat számozza át, a kezdő számtól, északról délre /
+  nyugatról keletre / a mostani sorrendben. A kapott pontokhoz nem nyúl, és az új számok kikerülik az ő számaikat.
+  Kérésre a mért pont a mért pontszámát kapja (ha az szám és szabad). Visszavonható.
+- **Pontkód:** az új pontok objektumféleségét és pontkódját a szerepük szerint adja meg (földrészlethatár-, épület-,
+  közös vagy egyéb pont). A javaslat a kapott adatszolgáltatás azonos szerepű pontjainak leggyakoribb kódja; a
+  pontkód jelentése feladatonként eltérhet, ezért ellenőrizd. Bekapcsolható, hogy az ezután felvett új pontok is így
+  kódolódjanak.
+- **Méretek:** Térképi (koordinátákból számított), Mért (a méretvonal után beírod a terepen mért értéket; Enter: a
+  számított), Átvett (korábbi munkarészből), Kitűzési. Mindegyik saját rétegre kerül (MERET, MERET_MERT,
+  MERET_ATVETT, MERET_KITUZESI – a DXF-ben is), így a vázrajzon és a mérési vázlaton külön kapcsolható. Alapból a
+  térképi méret zárójelben „(12.34)”, a mért „12.34”, az átvett „[12.34]” alakú; a **Formátum** gombbal átírható. Új
+  határok: az új határszakaszok térképi méretei; Ortogonális: méretezés a rajzolt alapvonalra.
+- **Auto-felirat:** a pontszámok ütközésmentes elhelyezése a képernyőn és a nyomtatásban (a felirat a pont körüli
+  nyolc hely közül oda kerül, ahol nem takar másik feliratot, pontot vagy vonalat). Kikapcsolva a pontszám a pont
+  jobb felső oldalán áll.
+
+A koordinátajegyzék (Vázrajz › Koordinátajegyzék) a pontszám mellett a mért pontszámot is tartalmazza (ha be van
+töltve a terepi koordinátajegyzék), pontszám szerinti sorrendben, cm élességgel; az új címkoordináták külön
+csoportban, méter élességgel.
 
 Az **Ellenőrzés** fül: Ellenőriz (F9), Következő hiba, Import-összesítő; rajztípus (E-ING térkép, változási vázrajz,
 mérési vázlat); kimenet (vázrajz PDF, koordinátajegyzék, változási GML, DXF).
@@ -229,6 +254,7 @@ megoldást; a rajz ilyenkor nem változik.
 | Töréspont törlése | `TT` | kattintás a töréspontra |
 | Címkoordináta | `CK` | kattintás a földrészleten (épületen) belül |
 | Címkoordináta áthelyezése | `CKM` | a címkoordináta, majd az új hely |
+| Mért / átvett / kitűzési méret | `DIMM`, `DIMA`, `DIMK` | két pont, méretvonal, majd az érték (Enter: a számított) |
 | Ellenőrzés | `ELL` (F9) | |
 | Távolság | `DI`, `DIST`, `TÁVOLSÁG` | hossz, irányszög (fok-perc-mperc), dY, dX |
 | Terület | `AA`, `AREA`, `TERÜLET` | pontok körbe, Enter: eredmény; `o`: egy objektum területe |
