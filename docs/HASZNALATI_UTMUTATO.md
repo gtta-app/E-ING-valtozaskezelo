@@ -113,7 +113,7 @@ változási GML mentése. A „Mentés” akkor lesz aktuális, ha volt változ�
 | Terület | a telekalakítási változástípusok, „Osztás adott területre…”, „Jogi terület: ráosztás”, „Jogi terület: községi gyűjtő”, „Területszámítás táblázat”, „Területszámítási jegyzőkönyv (koordinátákból)…”, „Munkaterület: a kijelölt földrészletek”, „Munkaterület megszüntetése” |
 | Épület | „Új épület”, „Kijelölt épület törlése”, „Művelési ág, minőségi osztály”, töréspont mozgatása / beszúrása / törlése (parancssorban: TM, TB, TT) |
 | Ellenőrzés | „Ellenőrzés futtatása” (F9), „Következő hiba”, „Ellenőrzési beállítások…”, „Ellenőrző mérés (betöltött koordinátákból)…”, „Hibák magyarázata (szövegesen)” |
-| Vázrajz | „Változási vázrajz és területkimutatás…”, „Koordinátajegyzék (új és megszűnő pontok)…”, „Aranykorona-értékek (AK/ha)…”, „Érintett szomszédok (kiértesítéshez)…”, „Új határok méretezése”, „Ortogonális méretezés (a rajzolt alapvonalra)”, „Változás leírása (szövegesen)” |
+| Vázrajz | „Változási vázrajz és területkimutatás…”, „Mérési vázlat (PDF + zippelt DXF)”, „Koordinátajegyzék (új és megszűnő pontok)…”, „Aranykorona-értékek (AK/ha)…”, „Érintett szomszédok (kiértesítéshez)…”, „Új határok méretezése”, „Ortogonális méretezés (a rajzolt alapvonalra)”, „Változás leírása (szövegesen)” |
 | E-ING | „Adatigénylés előkészítése…”, „E-ING megnyitása a böngészőben”, „Kapott adatszolgáltatás megnyitása (ZIP, ASICE vagy GML)…”, „Letöltések figyelése (új adatszolgáltatás)” (be/ki), „Igénylések naplója…” |
 | Eszközök | „Szöveges parancs…”, „Pontok vonallá (pontszámokból)…” |
 
@@ -222,7 +222,7 @@ töltve a terepi koordinátajegyzék), pontszám szerinti sorrendben, cm éless�
 csoportban, méter élességgel.
 
 Az **Ellenőrzés** fül: Ellenőriz (F9), Következő hiba, Import-összesítő; rajztípus (E-ING térkép, változási vázrajz,
-mérési vázlat); kimenet (vázrajz PDF, koordinátajegyzék, változási GML, DXF).
+mérési vázlat); kimenet (vázrajz PDF, mérési vázlat, koordinátajegyzék, változási GML, DXF).
 
 Ha egy művelet nem végezhető el (pl. a címkoordináta nem esik földrészletre), a program megírja a problémát és a
 megoldást; a rajz ilyenkor nem változik.
@@ -443,6 +443,24 @@ megszűnő határ áthúzással, régi hrsz áthúzva; északjel és „A vázra
 címkoordináták; lábrész a záradék és az aláírás helyével; „A változási vázrajz a területkimutatással együtt érvényes!”.
 A területkimutatás „A változás előtti állapot” és „A változás utáni állapot” lapja: Hrsz, Alrészlet, Művelési ág, Min.
 o., Terület (m²), Kat. tiszta jöv. (AK), Megjegyzés, összesítő sorokkal.
+
+### Mérési vázlat egy kattintással
+
+Ellenőrzés › „Mérési vázlat” (vagy Vázrajz › „Mérési vázlat (PDF + zippelt DXF)”). A program kérdés nélkül elkészíti
+a GML mellé:
+
+- `<név>_meresi_vazlat.pdf` – a változás környéke (az érintett és új objektumok, a közeli mért pontok, tartalékkal)
+  A4-en vagy A3-on, álló vagy fekvő lapon, a legnagyobb méretarányban, amelyben kifér (1:200, 1:250, 1:500,
+  1:1000 …). A lapon: földrészletek, épületek, részletpontok pontszámmal, új határ zölden, megszűnő határ piros
+  szaggatottal, segédrajz és méretek, északjel, léptékvonal, jelmagyarázat, fejléc (település, hrsz, munkaszám,
+  adatszolgáltatás iktatószáma, készítő, dátum). Ha be van töltve a terepi koordinátajegyzék (Pontok és méretek ›
+  „Mért pontok”), az új pontoknál a mért pontszám is ott áll („27 (501)”), és a nem E-ING mért pontok (pl. kerítés,
+  ellenőrző pont) narancs kereszttel kerülnek a lapra.
+- `<név>_meresi_vazlat_dxf.zip` – ugyanez vektorosan, DXF-ben, tömörítve: az E-ING a mérési vázlatot zippelt DXF-ként
+  fogadja (a tömörítetlen DXF-et elutasítja). A nem E-ING mért pontok a MERT_PONTOK rétegen vannak.
+
+A munkaszámot és az iktatószámot a „Változási vázrajz adatai” űrlapról veszi (állományonként megjegyzi); ha még
+hiányzik, az állapotsor szól. A PDF elkészülte után automatikusan megnyílik. A rajz rétegeinek állapota nem változik.
 
 ### Koordinátajegyzék, szomszédok, jegyzőkönyvek
 

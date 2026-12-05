@@ -167,6 +167,8 @@ def hibauzenet(e, mit=""):
         m = {"megnyitas": "Ellenőrizd, hogy E-ING adatszolgáltatást (GML, ZIP vagy ASICE) nyitsz-e meg.",
              "dxf": "Ellenőrizd a DXF-et (CAD-programban mentsd újra DXF 2010 formátumban), és próbáld újra.",
              "vazrajz": "Futtasd az ellenőrzést (F9), javítsd a hibákat, majd készítsd el újra a vázrajzot.",
+             "vazlat": "Nyisd meg az adatszolgáltatást, hajtsd végre a változást, majd készítsd el újra a mérési "
+                       "vázlatot.",
              "muvelet": "A rajz visszaállt a művelet előtti állapotra. Ellenőrizd a kijelölést és a megrajzolt vonalat "
                         "(a vágóvonal végei lógjanak túl a határon), és próbáld újra.",
              "koordinata": "Ellenőrizd a koordinátajegyzék formátumát: „pontszám Y X [Z] [kód]” soronként.",

@@ -32,18 +32,27 @@ def ertelmez(spec):
     return lap, w, h, int(m.group(1)) if m else None
 
 
-def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim=""):
+def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim="", keret=None, pont_felirat=None, extra_pontok=None,
+            jelmagyarazat=None):
     """cim, alcim: a felhasználó szövegmezője (nem kötelező); a lapra más szöveg nem kerül, csak a rajz, az északjel,
-    a léptékvonal és a méretarány."""
+    a léptékvonal és a méretarány.
+    keret: (e0, n0, e1, n1) – a nyomtatandó terület (alapból a képernyő nézete);
+    pont_felirat: {id(részletpont): szöveg} – a pontszám helyett ez kerül a pont mellé (pl. „1001 (501)”);
+    extra_pontok: [(név, (Y, X))] – további pontok kereszttel és névvel (pl. mért, nem E-ING pontok);
+    jelmagyarazat: [(jel, szöveg)] – jelek: vonal_uj, vonal_megszuno, pont_uj, pont, kereszt, szoveg."""
     rl = lap_obj.rl
     a = lap_obj.a
     nev, W, H, M = ertelmez(spec)
     BAL, LENT, JOBB, FENT = 10, 10, W - 10, H - 10
     SZM_H = 24 if (cim or alcim) else 0                  # szövegmező magassága (csak ha a felhasználó ad címet)
     rx0, ry0, rx1, ry1 = BAL + 2, LENT + SZM_H + 2, JOBB - 2, FENT - 2
-    vw, vh = max(rl.vaszon.winfo_width(), 50), max(rl.vaszon.winfo_height(), 50)
-    e0, n1 = rl._vilag(0, 0)
-    e1, n0 = rl._vilag(vw, vh)
+    if keret:
+        e0, n0, e1, n1 = keret
+    else:
+        vw, vh = max(rl.vaszon.winfo_width(), 50), max(rl.vaszon.winfo_height(), 50)
+        e0, n1 = rl._vilag(0, 0)
+        e1, n0 = rl._vilag(vw, vh)
+    pont_felirat = pont_felirat or {}
     ke, kn = (e0 + e1) / 2, (n0 + n1) / 2
     if M is None:
         kell = max((e1 - e0) * 1000 / (rx1 - rx0), (n1 - n0) * 1000 / (ry1 - ry0))
@@ -94,9 +103,12 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim=""):
                 g = o.geometria
                 if g:
                     x, y = p(*g)
-                    l.kor(x, y, 0.35, 0.12)
+                    if a.allapot(o) == "uj":
+                        l.kor(x, y, 0.45, 0.15, ZOLD, kitolt=ZOLD)
+                    else:
+                        l.kor(x, y, 0.35, 0.12)
                     if R["pontszam"].get() and M <= 1000 and o.get("PONTSZAM") and rx0 <= x <= rx1 and ry0 <= y <= ry1:
-                        cimkek.append((x, y, o.get("PONTSZAM")))
+                        cimkek.append((x, y, pont_felirat.get(id(o)) or o.get("PONTSZAM")))
             auto = getattr(rl, "felirat_auto", None)
             if cimkek and auto is not None and auto.get():
                 from . import pontok as PO
@@ -144,7 +156,39 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim=""):
                 ang += 180
             x, y = p(*c)
             l.szoveg(x, y + 0.8, C.meret_szoveg(e), 7, igazit="kozep", szin=szin, forgas=ang)
+    # ---- további pontok (pl. a terepi koordinátajegyzék nem E-ING pontjai)
+    for nev_, g in extra_pontok or ():
+        x, y = p(*g[:2])
+        if rx0 <= x <= rx1 and ry0 <= y <= ry1:
+            l.vonal([(x - 0.8, y - 0.8), (x + 0.8, y + 0.8)], 0.2, NARANCS)
+            l.vonal([(x - 0.8, y + 0.8), (x + 0.8, y - 0.8)], 0.2, NARANCS)
+            l.szoveg(x + 1.1, y + 0.6, str(nev_), 5, szin=NARANCS)
     l.vissza()
+    # ---- jelmagyarázat (a rajzterület jobb alsó sarkában)
+    if jelmagyarazat:
+        sor = 4.2
+        jw = max(l.szoveg_szel(t, 6.5) for _, t in jelmagyarazat) + 14 if hasattr(l, "szoveg_szel") else 60
+        jh = sor * len(jelmagyarazat) + 7
+        jx, jy = rx1 - jw - 2, ry0 + 2
+        l.teglalap(jx, jy, jw, jh, 0.2, kitolt=(1, 1, 1))
+        l.szoveg(jx + 2, jy + jh - 4, "Jelmagyarázat", 7, True)
+        for i, (jel, t) in enumerate(jelmagyarazat):
+            y = jy + jh - 7 - (i + 1) * sor + 1.5
+            x = jx + 2
+            if jel == "vonal_uj":
+                l.vonal([(x, y), (x + 8, y)], 0.5, ZOLD)
+            elif jel == "vonal_megszuno":
+                l.vonal([(x, y), (x + 8, y)], 0.25, PIROS, szaggatas=[2, 1])
+            elif jel == "pont_uj":
+                l.kor(x + 4, y, 0.45, 0.15, ZOLD, kitolt=ZOLD)
+            elif jel == "pont":
+                l.kor(x + 4, y, 0.35, 0.12)
+            elif jel == "kereszt":
+                l.vonal([(x + 3.2, y - 0.8), (x + 4.8, y + 0.8)], 0.2, NARANCS)
+                l.vonal([(x + 3.2, y + 0.8), (x + 4.8, y - 0.8)], 0.2, NARANCS)
+            elif jel == "szoveg":
+                l.szoveg(x + 4, y - 0.8, "123", 5, igazit="kozep")
+            l.szoveg(x + 11, y - 0.9, t, 6.5)
     # ---- északjel, léptékvonal, szövegmező
     ex, ey = rx1 - 10, ry1 - 18
     l.felulet([[(ex, ey + 12), (ex - 3, ey), (ex, ey + 3)]], FEKETE)

@@ -222,6 +222,7 @@ class EingLap(ttk.Frame):
                             ("Ellenőrző mérés (betöltött koordinátákból)…", self.ellenorzo_meres, None),
                             None, ("Hibák magyarázata (szövegesen)", self.ai_hibak, None))),
             ("Vázrajz", (("Változási vázrajz és területkimutatás…", self.vazrajz, None),
+                         ("Mérési vázlat (PDF + zippelt DXF)", self.meresi_vazlat, None),
                          ("Koordinátajegyzék (új és megszűnő pontok)…", self.koord_jegyzek, None),
                          ("Aranykorona-értékek (AK/ha)…", self.ak_ablak, None),
                          ("Érintett szomszédok (kiértesítéshez)…", self.szomszedok_lista, None), None,
@@ -1508,7 +1509,7 @@ class EingLap(ttk.Frame):
          "epulet_torol": self.epulet_torol, "ck_torol": self.cimkoord_torol, "arva": self.arva_torol,
          "ellenoriz": self.ellenoriz, "kovetkezo": self.kovetkezo_hiba, "import": self.import_osszesito,
          "vazrajz": self.vazrajz, "koord": self.koord_jegyzek, "ment": self.ment, "dxf": self.dxf_ki,
-         "mert_be": self.koord_be, "azonositas": self.azonositas_ablak, "atszamoz": self.atszamoz_ablak,
+         "vazlat": self.meresi_vazlat, "mert_be": self.koord_be, "azonositas": self.azonositas_ablak, "atszamoz": self.atszamoz_ablak,
          "pontkod": self.pontkod_ablak, "hatarok": self.hatarok_meretezese, "ortogonalis": self.ortogonalis_meretezes,
          "meretforma": self.meretforma_ablak, "felirat_auto": self.felirat_auto_valt}[k]()
 
@@ -1919,8 +1920,8 @@ class EingLap(ttk.Frame):
                  ("szoveg", "minosites", "Minősítési szám", all_.get("minosites", "")),
                  ("szoveg", "minosegtanusito", "Minőségtanúsító (ha kell)", all_.get("minosegtanusito", "")),
                  ("szoveg", "hely", "Készítés helye", all_.get("hely", "")),
-                 ("szoveg", "munkaszam", "Munkaszám", ""),
-                 ("szoveg", "iktatoszam", "Adatszolgáltatás iktatószáma", ""),
+                 ("szoveg", "munkaszam", "Munkaszám", self._munkaadat().get("munkaszam", "")),
+                 ("szoveg", "iktatoszam", "Adatszolgáltatás iktatószáma", self._munkaadat().get("iktatoszam", "")),
                  ("szoveg", "valtozas", "A változás jellege", vt),
                  ("valaszt", "meretarany", "Méretarány", ["automatikus"] + [f"1:{m}" for m in EZ.MERETARANYOK])]
         u = urlap.Urlap(self, "Változási vázrajz adatai", mezok,
@@ -1931,6 +1932,7 @@ class EingLap(ttk.Frame):
         ad = dict(u.eredmeny)
         for k in ("keszito", "szekhely", "keszito_szemely", "igazolvany", "minosites", "minosegtanusito", "hely"):
             all_[k] = ad[k]
+        self._munkaadat(munkaszam=ad["munkaszam"], iktatoszam=ad["iktatoszam"])
         if self.app is not None and hasattr(self.app, "_ment"):
             self.app._ment()
         ad.update(ak_tabla=self.ak_tabla(), telepules_nev=tel, fekves_nev=fek.lower(), hatarrendezes=self.sz.valtozastipus in ("hatarrendezes", "kituzes148"),
@@ -1955,6 +1957,47 @@ class EingLap(ttk.Frame):
             os.startfile(ut)
         except OSError:
             pass
+
+    def _munkaadat(self, **uj):
+        """Az állományhoz tartozó munkaszám és iktatószám (a vázrajz ablakából; a mérési vázlat is ezt használja)."""
+        all_ = self._eing_all()
+        m = all_.setdefault("munka", {})
+        kulcs = os.path.normcase(os.path.abspath(self.ut)) if self.ut else ""
+        if uj and kulcs:
+            m[kulcs] = dict(m.get(kulcs, {}), **uj)
+            while len(m) > 200:                                   # a legrégebbiek kimennek
+                m.pop(next(iter(m)))
+        return dict(m.get(kulcs, {}))
+
+    def meresi_vazlat(self, megnyit=True):
+        """Mérési vázlat egy kattintással: a változás környéke a megfelelő lapon és méretarányban (PDF), mellette
+        ugyanez zippelt DXF-ben (az E-ING-be így tölthető fel). A GML mellé kerül: <név>_meresi_vazlat.pdf / _dxf.zip."""
+        if not self._van():
+            return
+        from eing import vazlat as VL
+        all_ = self._eing_all()
+        ad = {k: all_.get(k, "") for k in ("keszito", "keszito_szemely")}
+        ad.update(self._munkaadat())
+        alap = os.path.splitext(self.ut)[0]
+        ut = alap + "_meresi_vazlat.pdf"
+        try:
+            r = VL.keszit(self, ut, ad, self.kulso_pontok or None)
+        except Exception as e:
+            messagebox.showerror("Mérési vázlat", _LR.hibauzenet(e, "vazlat"), parent=self)
+            return
+        self._naplo(f"Mérési vázlat ({r['lap']}, M = 1:{r['M']}): {r['pdf']}\n"
+                    f"Zippelt DXF (E-ING-feltöltéshez): {r['zip']}\n")
+        self.rl.allapot(f"Mérési vázlat kész: {os.path.basename(r['pdf'])} ({r['lap']}, 1:{r['M']}) és "
+                        f"{os.path.basename(r['zip'])}.")
+        if not ad.get("munkaszam"):
+            self.rl.allapot("Mérési vázlat kész. A fejlécből hiányzik a munkaszám: a Vázrajz ablakában add meg, és "
+                            "készítsd el újra.")
+        if megnyit:
+            try:
+                os.startfile(r["pdf"])
+            except OSError:
+                pass
+        return r
 
     # ================================================================ térkép
     def teljes_nezet(self):
