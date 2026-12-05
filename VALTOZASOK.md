@@ -2,6 +2,9 @@
 
 ## Fejlesztés alatt
 
+- **Figyelmeztetés a vezetékjognál:** az E-ING 2026. 11. 14-i tájékoztatója szerint az új miniszteri rendelet
+  hatálybalépéséig az új jogot (vezetékjog, szolgalom) nem az E-ING-ben kell benyújtani; a program ezt a Vezetékjog
+  ablakban, a szétosztás összesítőjében és a beadási csomagban is kiírja.
 - **Jogszabály szerinti jelölések (8/2018. AM rendelet 11. melléklet, E-ING 2.8):** a méret fajtáját a betű jelzi
   (számított álló fekete, átvett dőlt kék, mért dőlt aláhúzott zöld, kitűzési álló aláhúzott piros) a zárójelek
   helyett; a vázlatokon az új pontszám piros aláhúzott, a mért zöld dőlt aláhúzott; átvett méretnél a szövegmezőben

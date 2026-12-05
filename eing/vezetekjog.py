@@ -16,6 +16,16 @@ from . import kodok as K
 
 MIN_TERULET = 1.0               # m² – ennél kisebb érintettség (pl. a sáv csak súrolja a határt) nem kerül be
 OBJ_FELS = "BH01"
+# Az E-ING 2026. 11. 14-i tájékoztatója („Jogszabályváltozással összefüggő tájékoztatás földmérők számára”):
+# az új miniszteri rendelet hatálybalépéséig az újonnan bejegyzendő jogot nem az E-ING-ben kell benyújtani.
+# Ha a rendelet hatályba lép, ezt a szöveget kell átírni (vagy üresre tenni) – minden kiírás innen veszi.
+BEADAS_FIGYELMEZTETES = (
+    "Az E-ING tájékoztatása (2026. 11. 14.) szerint az új miniszteri rendelet hatálybalépéséig az újonnan "
+    "bejegyzendő jogot (vezetékjog, szolgalmi jog) nem az E-ING-ben, hanem a régi módon (postán, e-papíron, "
+    "ügyfélszolgálaton) kell benyújtani, a 8/2018. AM rendelet szerinti munkarészekkel; feltétel, hogy az "
+    "adatszolgáltatás az E-ING-ből történjen. Az érintett földrészletek CSV-je és az áttekintő most is használható; "
+    "a szolgalmi jogi terület GML-je a rendelet hatálybalépése után adható be az E-ING-ben.")
+BEADAS_FORRAS = "https://landing.eing.foldhivatal.hu/hirek"
 
 
 # ------------------------------------------------------------------ sáv és érintettség

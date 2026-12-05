@@ -471,7 +471,15 @@ változási állomány kell. A program menete (E-ING objektumok › Vezetékjog,
    területek réteg, BH01, a földrészlet hrsz-ével, a jogi terület a számított terület egész m²-re kerekítve), a
    töréspontokban új részletponttal. A felirat alapból üres: ekkor földrészletenként római szám kerül rá („I.”,
    „II.” …, az E-ING 2.8 attribútumtáblájának példája szerint), a földrészlet meglévő szolgalmi jogi területeinek
-   feliratát kihagyva; ha beírsz valamit, az kerül minden területre. Visszavonható (Ctrl+Z). Ugyanabba a változási állományba
+   feliratát kihagyva; ha beírsz valamit, az kerül minden területre.
+
+> **Figyelem – beadás.** Az E-ING 2026. november 14-i tájékoztatója („Jogszabályváltozással összefüggő tájékoztatás
+> földmérők számára”, landing.eing.foldhivatal.hu › Hírek) szerint az új miniszteri rendelet hatálybalépéséig az
+> újonnan bejegyzendő jogot (vezetékjog, szolgalmi jog) **nem az E-ING-ben**, hanem a régi módon (postán, e-papíron,
+> ügyfélszolgálaton) kell benyújtani, a 8/2018. AM rendelet szerinti munkarészekkel; feltétel, hogy az
+> adatszolgáltatás az E-ING-ből történjen. Az érintett földrészletek CSV-je és az áttekintő most is használható; a
+> szolgalmi jogi terület GML-je a rendelet hatálybalépése után adható be. A program ezt a Vezetékjog ablakban, a
+> szétosztás összesítőjében és a beadási csomag megjegyzései között is kiírja. Visszavonható (Ctrl+Z). Ugyanabba a változási állományba
    telekalakítás nem tehető.
 4. **Szétosztás.** A **Szétosztás** földrészletenként külön változási állományt készít a választott mappába
    (`<név>_<hrsz>.gml`): mindegyik a földrészlet saját adatszolgáltatására épül, és csak a saját szolgalmi jogi

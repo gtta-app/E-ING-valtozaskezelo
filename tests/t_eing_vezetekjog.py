@@ -167,6 +167,10 @@ L.rl.inditas("@vezetekjog")
 pump(0.2)
 csv_, letrehoz = L._vj_muv
 bal, jobb, fel = L._vj_valtozok
+fk = getattr(L, "_vj_figyelmeztetes", None)
+ell(fk is not None and fk.winfo_exists() and "régi módon" in fk.winfo_children()[0].cget("text")
+    and "landing.eing.foldhivatal.hu" in fk.winfo_children()[0].cget("text"),
+    "a párbeszédablak figyelmeztet: új jog az E-ING-en kívül, forrással")
 bal.set("abc")
 uzenetek.clear()
 csv_()
@@ -182,6 +186,7 @@ mappa = os.path.join(TMP, "ki_felulet")
 uzenetek.clear()
 ki = L.vj_szetosztas(mappa)
 ell(ki and len(ki) == 5 and len(os.listdir(mappa)) == 5 and uzenetek, "szétosztás a felületről: 5 állomány, összesítő")
+ell("régi módon" in uzenetek[-1], "a szétosztás összesítője is figyelmeztet a beadás módjára")
 app.destroy()
 print("HIBÁS LÉPÉSEK:", ", ".join(hibak) if hibak else "nincs")
 sys.exit(1 if hibak else 0)

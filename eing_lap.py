@@ -1549,6 +1549,13 @@ class EingLap(ttk.Frame):
         bal = tk.StringVar(value=all_.get("vj_bal", "1.0"))
         jobb = tk.StringVar(value=all_.get("vj_jobb", "1.0"))
         fel = tk.StringVar(value="" if all_.get("vj_felirat", "") == "v" else all_.get("vj_felirat", ""))
+        if VJ.BEADAS_FIGYELMEZTETES:                       # E-ING tájékoztatás: új jog még nem az E-ING-ben
+            fk = tk.Frame(f, bg=Z.get("figyelem", "#c98a00"), padx=2, pady=2)
+            fk.grid(row=0, column=2, rowspan=6, sticky="nsew", padx=(14, 0))
+            tk.Label(fk, text="Figyelem – beadás\n\n" + VJ.BEADAS_FIGYELMEZTETES + "\n\nForrás: " + VJ.BEADAS_FORRAS,
+                     justify="left", anchor="nw", wraplength=TM.P(300), bg=Z.get("kartya", "#ffffff"),
+                     fg=Z.get("szoveg", "#000000"), padx=8, pady=6).pack(fill="both", expand=True)
+            self._vj_figyelmeztetes = fk
         ttk.Label(f, text=f"Nyomvonal: {len(vonalak)} kijelölt vonal", style="Card.TLabel").grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 8))
         for i, (t, v) in enumerate((("Sáv a tengelytől balra (m)", bal), ("Sáv a tengelytől jobbra (m)", jobb),
@@ -1649,7 +1656,9 @@ class EingLap(ttk.Frame):
         self.rl.allapot(f"Szétosztás kész: {len(ki)} változási állomány a(z) {mappa} mappában.")
         messagebox.showinfo("Szétosztás", f"{len(ki)} változási állomány készült (földrészletenként egy):\n\n"
                             + "\n".join(f"{h}  →  {os.path.basename(u)}" for h, u, _ in ki[:20])
-                            + ("\n…" if len(ki) > 20 else ""), parent=self)
+                            + ("\n…" if len(ki) > 20 else "")
+                            + (f"\n\nFigyelem: {VJ.BEADAS_FIGYELMEZTETES}" if VJ.BEADAS_FIGYELMEZTETES else ""),
+                            parent=self)
         return ki
 
     def _szerk(self, fn, *args):

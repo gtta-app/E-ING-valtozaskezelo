@@ -245,6 +245,9 @@ def csomag(lap_obj, mappa, ad, mert=None, ellenorzes=None):
         ki.append(("Változási állomány (GML)", u))
     else:
         megj.append("Nincs változás az állományban: változási GML nem készült (nem változtató munkánál nem is kell).")
+    from . import vezetekjog as VJ
+    if VJ.BEADAS_FIGYELMEZTETES and VJ.uj_szolgalmi(a):
+        megj.append("Új szolgalmi jogi terület van az állományban. " + VJ.BEADAS_FIGYELMEZTETES)
     u = os.path.join(mappa, f"{alap}_vazrajz.pdf")
     try:
         EZ.keszit(a, u, ad)
