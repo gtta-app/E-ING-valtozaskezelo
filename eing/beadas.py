@@ -350,7 +350,7 @@ def kituzesi_jegyzokonyv_pdf(a, pontok, ut, ad=None):
 
 
 JELMAGYARAZAT_KITUZES = (("vonal_uj", "új határ"), ("pont_uj", "kitűzendő új pont"), ("pont", "meglévő részletpont"),
-                         ("meret", "kitűzési méret (m)"))
+                         ("meret_kituzesi", "kitűzési méret (m): álló, aláhúzott, piros"))
 
 
 def kituzes(lap_obj, alap_ut, ad=None, mert=None):
