@@ -2,6 +2,21 @@
 
 ## 1.1.0 – 2026.12.05
 
+- **CAD-szerű E-ING rajzfelület:** ikonos szalag (Rajzolás, Módosítás, E-ING objektumok, Pontok és méretek,
+  Ellenőrzés, Lekérdezés, Nézet), a megszokott parancsrövidítések, alapból teljes képernyő, a kijelölt objektum
+  adatai automatikusan a tulajdonságpanelen. Minden hibánál „Probléma” és „Megoldás”.
+- **E-ING objektumok fül:** felosztás, egyesítés, határrendezés, osztás adott területre, hrsz átírása a kapcsolt
+  objektumokkal, címkoordináta elhelyezése / áthelyezése (CK, CKM), töréspont-műveletek, árva pontok törlése.
+- **Pontok és méretek:** mért pontok betöltése, azonosítási tábla (új ↔ mért pontszám), új pontok átszámozása (a kapott
+  pontok soha), pontkódolás, méretfajták (térképi, mért, átvett, kitűzési) állítható formátummal, a pontszámok
+  automatikus, ütközésmentes elhelyezése. Új ellenőrzések: egymáshoz közeli pontok, címkoordináta helye.
+- **Mérési vázlat egy kattintással:** A4/A3, a legnagyobb kiférő méretarány, fejléc, jelmagyarázat, „új (mért)”
+  pontszámok, a nem E-ING mért pontok; mellé zippelt DXF (az E-ING így fogadja).
+- **Vezetékjog:** érintett földrészletek „Település;Fekvés;Hrsz” CSV-ben az igényléshez, áttekintő állomány több
+  adatszolgáltatásból, szolgalmi jogi terület földrészletenként, szétosztás földrészletenkénti változási állományokra.
+- **Beadási csomag:** egy mappába a változási GML, vázrajz, mérési vázlat (PDF + ZIP), koordinátajegyzék és műszaki
+  leírás PDF-ben, 25 MB-os méretellenőrzéssel.
+- **Kitűzési dokumentáció:** kitűzendő pontok CSV-ben, kitűzési vázlat méretekkel, kitűzési jegyzőkönyv.
 - **Adatszolgáltatás bármilyen csomagolásban:** a letöltött ZIP (benne az FTTR hrsz-enkénti ASICE-konténerei), egy
   ASICE, egy GML vagy egy mappa közvetlenül megnyitható – nem kell kézzel kibontani. A program mindent kibont (a PDF-ek
   hrsz-enként elérhetők), a GML-eket egy állománnyá vonja össze (az átfedő objektumok egyszer), és beolvassa a
