@@ -27,3 +27,6 @@ telepites.json
 # --- tesztek kimenetei
 tests/*.kimenet.txt
 tests/utolso_futas.json
+
+# --- tesztek képernyőképei
+tests/*.png

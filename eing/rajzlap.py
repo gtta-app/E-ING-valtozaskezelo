@@ -52,9 +52,33 @@ SZALAG_CSOPORTOK = (
                                     ("hosszabbit", "Hosszabbít", "Hosszabbítás határig (EX)"),
                                     ("letor", "Letör", "Sarok letörése / lekerekítése (F)"),
                                     ("felbont", "Felbont", "Törtvonal felbontása (X)"), ("torol", "Töröl", "Törlés (E, Del)"))))),
-    ("E-ING objektumok", (("Töréspontok", (("tm", "Mozgat", "Töréspont mozgatása (TM)"),
-                                           ("tb", "Beszúr", "Töréspont beszúrása (TB)"),
-                                           ("tt", "Töröl", "Töréspont törlése (TT)"))),)),
+    ("E-ING objektumok", (
+        ("Változás", (("@felosztas", "Felosztás", "Telekfelosztás: jelöld ki a földrészletet, majd rajzold a vágóvonalat"),
+                      ("@egyesites", "Egyesítés", "Telekegyesítés: jelöld ki az egyesítendő földrészleteket"),
+                      ("@hatarrendezes", "Határrend.", "Telekhatár-rendezés: jelöld ki a földrészleteket, majd az új határt"),
+                      ("@osztas", "Osztás m²", "Osztás adott területre (a kijelölt földrészlet)"))),
+        ("Földrészlet", (("@muvelesi_ag", "Műv. ág", "Művelési ág, minőségi osztály (alrészletek)"),
+                         ("@hrsz", "Hrsz", "A kijelölt földrészlet helyrajzi számának átírása"),
+                         ("@adatok", "Adatok", "A kijelölt objektum adatlapja"))),
+        ("Épület", (("@epulet", "Új épület", "Épület felvétele: rajzold meg a körvonalát"),
+                    ("@epulet_torol", "Töröl", "A kijelölt épület törlése"))),
+        ("Címkoordináta", (("ck", "Új", "Címkoordináta elhelyezése (CK)"),
+                           ("ckm", "Áthelyez", "Címkoordináta áthelyezése (CKM)"),
+                           ("@ck_torol", "Töröl", "A kijelölt címkoordináta törlése"))),
+        ("Töréspontok", (("tm", "Mozgat", "Töréspont mozgatása (TM)"), ("tb", "Beszúr", "Töréspont beszúrása (TB)"),
+                         ("tt", "Töröl", "Töréspont törlése (TT)"),
+                         ("@arva", "Árva pont", "Árva részletpontok törlése (egyik határhoz sem tartoznak)"))))),
+    ("Ellenőrzés", (
+        ("Ellenőrzés", (("@ellenoriz", "Ellenőriz", "Ellenőrzés futtatása (F9)"),
+                        ("@kovetkezo", "Következő", "Ugrás a következő hibára"),
+                        ("@import", "Import", "Import-összesítő: árva pontok, nem csatlakozó határok"))),
+        ("Rajztípus", (("@rt_terkep", "Térkép", "Rajztípus: E-ING térkép"),
+                       ("@rt_vazrajz", "Vázrajz", "Rajztípus: változási vázrajz"),
+                       ("@rt_vazlat", "Vázlat", "Rajztípus: mérési vázlat"))),
+        ("Kimenet", (("@vazrajz", "Vázrajz PDF", "Változási vázrajz és területkimutatás"),
+                     ("@koord", "Koord.jegyz.", "Koordinátajegyzék (új és megszűnő pontok)"),
+                     ("@ment", "GML", "Változási GML mentése (Ctrl+S)"),
+                     ("@dxf", "DXF", "DXF export (CAD-hez)"))))),
     ("Lekérdezés", (("Mérés", (("tavolsag", "Távolság", "Távolság és irányszög (DI)"),
                                ("terulet", "Terület", "Terület pontokból vagy objektumból (AA)"),
                                ("azonosit", "Koordináta", "Pont azonosítása (ID)"), ("lista", "Lista", "Adatok listája (LI)"))),)),
@@ -78,6 +102,8 @@ for _nev, _rov in (("vonal", "l line vonal"), ("tortvonal", "pl pline törtvonal
                    ("vag", "tr trim vág vag"), ("hosszabbit", "ex extend hosszabbít hosszabbit"),
                    ("letor", "f fillet letör letor sarok"), ("felbont", "x explode felbont"),
                    ("tm", "tm töréspontmozgat"), ("tb", "tb töréspontbeszúr"), ("tt", "tt töréspontöröl"),
+                   ("ck", "ck címkoordináta cimkoordinata"), ("ckm", "ckm címkoordinátaáthelyez"),
+                   ("@ellenoriz", "ell ellenőriz ellenoriz check"), ("@hrsz", "hrsz"), ("@arva", "árva arva"),
                    ("tavolsag", "di dist távolság tavolsag"), ("terulet", "aa area terület terulet"),
                    ("azonosit", "id azonosít azonosit"), ("lista", "li list lista"), ("ablak", "z zoom ablak"),
                    ("_teljes", "ze teljes extents"), ("_elozo", "zp előző elozo"), ("_retegek", "la layer rétegek retegek"),
@@ -680,6 +706,45 @@ class PTT(PTorespont):
     fajta = "torol"
 
 
+class PCimkoord(Parancs):
+    """Új címkoordináta: kattintás a földrészleten (épületen belül: az épület címe). A gazda sorszámoz, egész
+    méterre kerekít, és kitölti az adatokat."""
+    nev, kerdes = "Címkoordináta", "a címkoordináta helye (földrészleten vagy épületen belül; Enter: vége):"
+
+    def pont(self, p):
+        self.rl.g.cimkoord_uj(p)
+        self.rl.kerdes(f"{self.nev}: {self.kerdes}")
+
+
+class PCimkoordAthelyez(Parancs):
+    """Címkoordináta áthelyezése: a kijelölt (vagy a kattintással kiválasztott) címkoordináta új helye."""
+    nev = "Címkoordináta áthelyezése"
+
+    def __init__(self, rl):
+        super().__init__(rl)
+        kij = [o for o in (getattr(rl.g, "kijelolt", None) or []) if getattr(o, "tipus", "") == "CIMKOORDINATA"]
+        self.c = kij[0] if len(kij) == 1 else None
+        self.kerdes = "az új hely:" if self.c is not None else "kattints az áthelyezendő címkoordinátára:"
+
+    def pont(self, p):
+        if self.c is None:
+            a = self.rl.g.a
+            jel = [(math.dist(p, c.geometria), c) for c in a.tipusu("CIMKOORDINATA") if c.geometria]
+            jel = [x for x in jel if x[0] <= max(0.5, TUR_PX / self.rl.nezet[2])]
+            if not jel:
+                raise ValueError("Itt nincs címkoordináta. Kattints közvetlenül a címkoordináta jelére.")
+            self.c = min(jel, key=lambda x: x[0])[1]
+            self.rl.kerdes(f"{self.nev}: az új hely:")
+            return
+        self.rl.g.cimkoord_athelyez(self.c, p)
+        self.rl.parancs_vege(uzenet_marad=True)
+
+    def elonezet(self, k):
+        if self.c is None or not self.c.geometria:
+            return []
+        return [C.vonal([self.c.geometria, k])]
+
+
 class PTavolsag(Parancs):
     nev, kerdes = "Távolság", "Első pont:"
 
@@ -792,6 +857,7 @@ PARANCSOK = {"vonal": PVonal, "tortvonal": PTortvonal, "sokszog": PSokszog, "teg
              "iv": PIv, "pont": PPont, "szoveg": PSzoveg, "meret": PMeret, "torol": PTorol, "mozgat": PMozgat,
              "masol": PMasol, "forgat": PForgat, "tukroz": PTukroz, "leptek": PLeptek, "eltol": PEltol, "vag": PVag,
              "hosszabbit": PHosszabbit, "letor": PLetor, "felbont": PFelbont, "tm": PTM, "tb": PTB, "tt": PTT,
+             "ck": PCimkoord, "ckm": PCimkoordAthelyez,
              "tavolsag": PTavolsag, "terulet": PTerulet, "azonosit": PAzonosit, "lista": PLista, "ablak": PAblak}
 
 
@@ -1015,6 +1081,15 @@ class Rajzlap(ttk.Frame):
     # ================================================================ parancsok
     def inditas(self, nev):
         """Parancs indítása a szalagról, gyorsbillentyűvel vagy a parancssorból."""
+        if nev.startswith("@"):                       # E-ING művelet: a gazda végzi (párbeszéd, szerkesztés)
+            self.megszakit(csendes=True)
+            self.aktiv_gomb.set("")
+            fn = getattr(self.g, "szalag_muvelet", None)
+            if fn is None:
+                self.allapot("Ez a művelet itt nem érhető el.")
+                return
+            fn(nev[1:])
+            return
         if nev.startswith("_"):
             self.megszakit(csendes=True)
             {"_teljes": self.teljes_nezet, "_elozo": self.elozo_nezet, "_retegek": self.retegkezelo,
@@ -1026,7 +1101,7 @@ class Rajzlap(ttk.Frame):
         if self.pa is not None:
             self.megszakit(csendes=True)
         self.pa_varakozo = None
-        if nev in ("tm", "tb", "tt") and self.g.a is None:
+        if nev in ("tm", "tb", "tt", "ck", "ckm") and self.g.a is None:
             self.allapot("Előbb nyiss meg egy állományt.")
             return
         osztaly = PARANCSOK[nev]

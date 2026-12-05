@@ -251,6 +251,41 @@ def ellenoriz(a, csak_valtozott=False, semaval=True):
                     add("hiba", "RESZLETPONT", f"{o}: a(z) {e:.2f}, {n:.2f} töréspontban nincs részletpont.", o, (e, n))
     if hianyzo > 30:
         add("hiba", "RESZLETPONT", f"…összesen {hianyzo} töréspontban hiányzik részletpont.")
+
+    # ---- közeli részletpontok eltérő pontszámmal (≤ 1 mm: hiba, 1 mm – 2 cm: figyelmeztetés)
+    r2 = defaultdict(list)
+    for o in rp:
+        if o.geometria:
+            r2[(int(o.geometria[0] // 0.05), int(o.geometria[1] // 0.05))].append(o)
+    latott, db = set(), 0
+    for o in rp:
+        if not o.geometria or (csak_valtozott and id(o) not in erintett):
+            continue
+        e, n = o.geometria
+        ce, cn = int(e // 0.05), int(n // 0.05)
+        for q in (q for de in (-1, 0, 1) for dn in (-1, 0, 1) for q in r2.get((ce + de, cn + dn), [])):
+            if q is o or q.get("PONTSZAM") == o.get("PONTSZAM"):
+                continue
+            kulcs = (min(id(o), id(q)), max(id(o), id(q)))
+            d = ((q.geometria[0] - e) ** 2 + (q.geometria[1] - n) ** 2) ** 0.5
+            if kulcs in latott or d > 0.02:
+                continue
+            latott.add(kulcs)
+            db += 1
+            if db <= 30:
+                add("hiba" if d <= 0.001 else "figyelmeztetes", "PONT_KOZEL",
+                    f"{o} és {q}: {d * 100:.1f} cm-re vannak egymástól, de a pontszámuk eltér.", o, (e, n))
+
+    # ---- címkoordináta: a saját földrészletén, nem töréspontban
+    frp = {f.teljes_hrsz: f for f in a.tipusu("FOLDRESZLETEK") if f.geometria}
+    for c in (o for o in vizsgalt if o.tipus == "CIMKOORDINATA"):
+        g, f = c.geometria, frp.get(c.teljes_hrsz)
+        if not g or f is None:
+            continue
+        if not GE.benne(g, GE.poligon(f.geometria)):
+            add("hiba", "CIMKOORD", f"{c}: a címkoordináta nem a(z) {f.get('HRSZ')} földrészletre esik.", c, g)
+        elif any(abs(g[0] - x) < 0.01 and abs(g[1] - y) < 0.01 for x, y in GE.toresponotok(f.geometria)):
+            add("hiba", "CIMKOORD", f"{c}: a címkoordináta a földrészlet töréspontján van.", c, g)
     return h
 
 

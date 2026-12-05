@@ -179,8 +179,28 @@ Színek: zöld az új, narancs a módosított, piros szaggatott a megszűnő obj
 
 #### Szalag és parancsok
 
-A parancsok a szalag füleiről (Rajzolás, Módosítás, E-ING, Lekérdezés, Nézet) vagy a parancssorból indíthatók, magyar
-névvel vagy a CAD-programokban megszokott rövidítéssel (kis- és nagybetű mindegy).
+A parancsok a szalag füleiről (Rajzolás, Módosítás, E-ING objektumok, Ellenőrzés, Lekérdezés, Nézet) vagy a
+parancssorból indíthatók, magyar névvel vagy a CAD-programokban megszokott rövidítéssel (kis- és nagybetű mindegy).
+A szalagon minden gombnak ikonja van; ha az egeret a gomb fölött tartod, megjelenik, mit csinál.
+
+Az **E-ING objektumok** fül csoportjai:
+
+- **Változás:** Felosztás, Egyesítés, Határrendezés (a bal oldali sávban a lépések), Osztás adott területre.
+- **Földrészlet:** Művelési ág / minőségi osztály, Hrsz (a kijelölt földrészlet helyrajzi számának átírása – a
+  kapcsolt épület, alrészlet, címkoordináta is átíródik), Adatok (adatlap).
+- **Épület:** Új épület, a kijelölt épület törlése.
+- **Címkoordináta:** Új (`CK`) – kattints a földrészletre; a hely egész méterre kerül, a sorszám a földrészlet
+  következő száma, az 1-es mindig a földrészlet címe, a további számok az épületé, ha az épületen belülre kattintasz.
+  Áthelyez (`CKM`) – a kijelölt (vagy rákattintott) címkoordináta új helye; másik földrészletre téve a hrsz és a
+  sorszám is igazodik. Töröl – a kijelölt címkoordináta.
+- **Töréspontok:** Mozgat (`TM`), Beszúr (`TB`), Töröl (`TT`), Árva pont (az ebben a változásban felvett, sehol nem
+  használt részletpontok törlése; a kapott adatszolgáltatás árva pontjait az Import-összesítő mutatja).
+
+Az **Ellenőrzés** fül: Ellenőriz (F9), Következő hiba, Import-összesítő; rajztípus (E-ING térkép, változási vázrajz,
+mérési vázlat); kimenet (vázrajz PDF, koordinátajegyzék, változási GML, DXF).
+
+Ha egy művelet nem végezhető el (pl. a címkoordináta nem esik földrészletre), a program megírja a problémát és a
+megoldást; a rajz ilyenkor nem változik.
 
 | Parancs | Rövidítések | Használat |
 |---|---|---|
@@ -207,6 +227,9 @@ névvel vagy a CAD-programokban megszokott rövidítéssel (kis- és nagybetű m
 | Töréspont mozgatása | `TM` | a közös töréspont minden érintett földrészletben együtt változik (meglévő földrészletnél ez határrendezés) |
 | Töréspont beszúrása | `TB` | kattintás a határra |
 | Töréspont törlése | `TT` | kattintás a töréspontra |
+| Címkoordináta | `CK` | kattintás a földrészleten (épületen) belül |
+| Címkoordináta áthelyezése | `CKM` | a címkoordináta, majd az új hely |
+| Ellenőrzés | `ELL` (F9) | |
 | Távolság | `DI`, `DIST`, `TÁVOLSÁG` | hossz, irányszög (fok-perc-mperc), dY, dX |
 | Terület | `AA`, `AREA`, `TERÜLET` | pontok körbe, Enter: eredmény; `o`: egy objektum területe |
 | Pont azonosítása | `ID` | „Y = … X = …” |
@@ -357,6 +380,8 @@ Az ellenőrzések (zárójelben a beállításokban látható név):
 | FRSZ_ID, ALR_ID | kapcsolati mezők |
 | VALTOZAS, PONTSZAM | változás, pontszám-egyediség |
 | RESZLETPONT | részletpont minden töréspontban (0,01 m tűréssel) |
+| PONT_KOZEL | két részletpont 2 cm-en belül, eltérő pontszámmal (1 mm-en belül hiba, fölötte figyelmeztetés) |
+| CIMKOORD | a címkoordináta a saját földrészletére esik, és nem töréspontban van |
 | MUNKATERULET | munkaterületen kívüli módosítás |
 
 **„Ellenőrzési beállítások…”:** jelölőnégyzetekkel kapcsolható, mely ellenőrzések fussanak („Mind be”, „Mentés”,

@@ -375,6 +375,58 @@ class Szerkeszto:
         if f is not None:
             self.epulet_szamozas(f)
 
+    # ---- címkoordináta (cím helye): földrészletenként sorszámozva, az 1-es a földrészleté, a többi épülethez kötött
+    def _cimkoord_hely(self, pt):
+        pt = (round(pt[0]), round(pt[1]))                 # a címkoordináta méter élességű
+        f = next((f for f in self.a.tipusu("FOLDRESZLETEK") if f.geometria and GE.benne(pt, GE.poligon(f.geometria), 0)),
+                 None)
+        if f is None:
+            raise ValueError("A pont nem esik földrészletre. Megoldás: kattints a földrészlet belsejébe (a cím "
+                             "helye egész méterre kerekítve kerül be, ezért ne a határra kattints).")
+        for o in [f] + self.a.hozzatartozok(f, "EPULETEK"):
+            if o.geometria and any(abs(pt[0] - e) < 0.01 and abs(pt[1] - n) < 0.01 for e, n in GE.toresponotok(o.geometria)):
+                raise ValueError("A címkoordináta töréspontra esne (a méterre kerekítés miatt). Megoldás: kattints "
+                                 "beljebb, legalább 1 m-re a saroktól.")
+        ep = next((e for e in self.a.hozzatartozok(f, "EPULETEK")
+                   if e.geometria and GE.benne(pt, GE.poligon(e.geometria), 0)), None)
+        return pt, f, ep
+
+    def cimkoord_uj(self, pt):
+        pt, f, ep = self._cimkoord_hely(pt)
+        meglevo = self.a.hozzatartozok(f, "CIMKOORDINATA")
+        sorsz = 1 + max([c.szam("PONTSZAM") or 0 for c in meglevo], default=0)
+        minta = next(iter(self.a.tipusu("CIMKOORDINATA")), None)
+        epulethez = ep is not None and sorsz > 1             # az 1-es mindig a földrészlet címe
+        mezok = {"OBJ_FELS": "AD01", "JELKULCS": (minta.get("JELKULCS") if minta else None) or "195",
+                 "TELEPULES_ID": f.get("TELEPULES_ID"), "FEKVES": f.get("FEKVES"), "HRSZ": f.get("HRSZ"),
+                 "FELIRAT": str(sorsz), "PONTSZAM": sorsz, "PONTKOD": "5412" if epulethez else "5411", "SZINT": 0,
+                 "IRANY": 0, "FRSZ_ID": f.geobj_id or None, "EP_ID": (ep.geobj_id or None) if epulethez else None}
+        c = self.a.uj("CIMKOORDINATA", mezok, pt)
+        self._log(f"új címkoordináta: {f.get('HRSZ')} {sorsz}" + (f" ({ep.get('FELIRAT')})" if epulethez else ""))
+        return c
+
+    def cimkoord_athelyez(self, c, pt):
+        pt, f, ep = self._cimkoord_hely(pt)
+        regi = c.get("HRSZ")
+        c.set_geometria(pt)
+        c.set("GEOBJ_ID", "")                     # a címkoordináta módosítása a GEOBJ_ID törlésével (szabványleírás)
+        if c.teljes_hrsz != f.teljes_hrsz:
+            sorsz = 1 + max([x.szam("PONTSZAM") or 0 for x in self.a.hozzatartozok(f, "CIMKOORDINATA") if x is not c],
+                            default=0)
+            for k in ("TELEPULES_ID", "FEKVES", "HRSZ"):
+                c.set(k, f.get(k))
+            c.set("FRSZ_ID", f.geobj_id or None)
+            c.set("PONTSZAM", sorsz)
+            c.set("FELIRAT", str(sorsz))
+        if (c.szam("PONTSZAM") or 1) > 1:
+            c.set("EP_ID", (ep.geobj_id or None) if ep is not None else None)
+            c.set("PONTKOD", "5412" if ep is not None else "5411")
+        self._log(f"címkoordináta áthelyezve: {regi} → {f.get('HRSZ')} {c.get('FELIRAT')}")
+
+    def cimkoord_torol(self, c):
+        self.a.torol(c)
+        self._log(f"címkoordináta törölve: {c.get('HRSZ')} {c.get('FELIRAT')}")
+
     def muvelesi_ag(self, f, alreszletek):
         """Művelési ág / minőségi osztály változása egy földrészleten.
         alreszletek: [(gyűrűk vagy None = a teljes földrészlet, művelési ág kód, minőségi osztály kód vagy None)].
@@ -547,6 +599,7 @@ class Szerkeszto:
                 n += 1
         if n:
             self._log(f"{n} nem használt új részletpont törölve")
+        return n
 
     # ================================================================ részletpontok
     def reszletpontok(self):

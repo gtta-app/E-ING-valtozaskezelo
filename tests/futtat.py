@@ -16,7 +16,7 @@ TESZT = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(TESZT)
 TESZTEK = {
     # E-ING változási állomány, rajzlap, vázrajz, felület
-    "t_eing": ("alap", []), "t_eing_csomag": ("alap", []), "t_eing_gui": ("alap", []), "t_eing_eszkozok": ("alap", []), "t_rajzlap": ("alap", []),
+    "t_eing": ("alap", []), "t_eing_csomag": ("alap", []), "t_eing_szalag": ("alap", []), "t_eing_gui": ("alap", []), "t_eing_eszkozok": ("alap", []), "t_rajzlap": ("alap", []),
     "t_cad": ("alap", []), "t_eing_menu": ("alap", []), "t_eing_extra": ("alap", []), "t_eing_kapcsolat": ("alap", []),
     # közös segédmodulok, frissítés, telepítő, súgó
     "t_koordinata_olvaso": ("alap", []), "t_hibauzenet": ("alap", []), "t_frissites": ("alap", []), "t_sugo": ("alap", []),

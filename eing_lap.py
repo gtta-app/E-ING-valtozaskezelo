@@ -210,7 +210,11 @@ class EingLap(ttk.Frame):
                         ("Kijelölt épület törlése", self.epulet_torol, None),
                         ("Művelési ág, minőségi osztály", lambda: self.tipus_valaszt("muvelesi_ag"), None), None,
                         ("Töréspont mozgatása", rl("tm"), "TM"), ("Töréspont beszúrása", rl("tb"), "TB"),
-                        ("Töréspont törlése", rl("tt"), "TT"))),
+                        ("Töréspont törlése", rl("tt"), "TT"),
+                        ("Árva új részletpontok törlése", self.arva_torol, None), None,
+                        ("Címkoordináta elhelyezése", rl("ck"), "CK"), ("Címkoordináta áthelyezése", rl("ckm"), "CKM"),
+                        ("Kijelölt címkoordináta törlése", self.cimkoord_torol, None), None,
+                        ("Helyrajzi szám átírása…", self.hrsz_ablak, None))),
             ("Ellenőrzés", (("Ellenőrzés futtatása", self.ellenoriz, "F9"), ("Következő hiba", self.kovetkezo_hiba, None),
                             ("Import-összesítő (árva pontok, nem csatlakozó határok…)", self.import_osszesito, None),
                             ("Ellenőrzési beállítások…", self.ellenorzes_beallitas, None),
@@ -687,7 +691,8 @@ class EingLap(ttk.Frame):
                     ("EPULET_FELIRAT", "Épület felirata"), ("EPULET_HATAR", "Épület a földrészleten"),
                     ("FRSZ_ID", "FRSZ_ID"), ("ALR_ID", "ALR_ID"), ("VALTOZAS", "Változás"), ("PONTSZAM", "Pontszámok"),
                     ("RESZLETPONT", "Részletpont a töréspontokban"), ("MUNKATERULET", "Munkaterület"),
-                    ("TELEPULES", "Település"), ("FEKVES", "Fekvés"), ("MINOSEG", "Minőség"), ("RETEG_NEV", "Rétegnév"))
+                    ("TELEPULES", "Település"), ("FEKVES", "Fekvés"), ("MINOSEG", "Minőség"), ("RETEG_NEV", "Rétegnév"),
+                    ("PONT_KOZEL", "Közeli pontok eltérő pontszámmal"), ("CIMKOORD", "Címkoordináta helye"))
 
     def _kikapcsolt(self):
         all_ = self.app.allapot.setdefault("eing", {}) if self.app is not None and hasattr(self.app, "allapot") \
@@ -1476,6 +1481,102 @@ class EingLap(ttk.Frame):
         self.hrsz_v.set("")
         self.ellenoriz(csendes=True)
         self._frissit()
+
+    # ================================================================ a szalag E-ING műveletei
+    def szalag_muvelet(self, k):
+        """A rajzlap szalagjának „@” gombjai (E-ING objektumok, Ellenőrzés fül)."""
+        if k.startswith("rt_"):
+            return self.rajztipus(k[3:])
+        if not self._van():
+            return
+        egyszeru = {"egyesites": "egyesites", "felosztas": "felosztas", "hatarrendezes": "hatarrendezes",
+                    "muvelesi_ag": "muvelesi_ag", "epulet": "epulet"}
+        if k in egyszeru:
+            self.tipus_valaszt(egyszeru[k])
+            self.rl.allapot(f"{EV.TIPUSOK[egyszeru[k]]}: a bal oldali sáv mondja a lépéseket "
+                            "(kijelölés → rajzolás → Végrehajtás).")
+            return
+        {"osztas": self.osztas_ablak, "hrsz": self.hrsz_ablak, "adatok": self._kijelolt_adatai,
+         "epulet_torol": self.epulet_torol, "ck_torol": self.cimkoord_torol, "arva": self.arva_torol,
+         "ellenoriz": self.ellenoriz, "kovetkezo": self.kovetkezo_hiba, "import": self.import_osszesito,
+         "vazrajz": self.vazrajz, "koord": self.koord_jegyzek, "ment": self.ment, "dxf": self.dxf_ki}[k]()
+
+    def _szerk(self, fn, *args):
+        """Egy szerkesztő-művelet visszavonhatóan; a hiba üzenete Probléma + Megoldás formában az állapotsorba
+        és üzenetablakba kerül, a rajz nem változik."""
+        self._pillanat()
+        elotte = len(self.sz.naplo)
+        try:
+            ered = fn(*args)
+        except ValueError as e:
+            self.visszavon.pop()
+            szoveg = str(e)
+            p_, _, m_ = szoveg.partition(" Megoldás: ")
+            self.rl.allapot(f"⚠ {szoveg}")
+            messagebox.showwarning("E-ING", f"Probléma: {p_}" + (f"\n\nMegoldás: {m_}" if m_ else ""), parent=self)
+            return None
+        self._naplo("".join(f"  {s}\n" for s in self.sz.naplo[elotte:]))
+        self._frissit()
+        return ered if ered is not None else True
+
+    def cimkoord_uj(self, p):
+        if not self._van():
+            return
+        c = self._szerk(self.sz.cimkoord_uj, p)
+        if c not in (None, True):
+            self.rl.allapot(f"Új címkoordináta: {_LR.objektum(c)} (Enter: vége)")
+
+    def cimkoord_athelyez(self, c, p):
+        if self._van() and self._szerk(self.sz.cimkoord_athelyez, c, p):
+            self.kijelol([c])
+            self.rl.allapot(f"Áthelyezve: {_LR.objektum(c)}")
+
+    def cimkoord_torol(self):
+        ck = [o for o in self.kijelolt if o is not None and o.tipus == "CIMKOORDINATA"]
+        if not ck:
+            messagebox.showinfo("E-ING", "Probléma: nincs kijelölt címkoordináta.\n\nMegoldás: kattints a címkoordináta "
+                                "jelére a rajzon (Shift-tel több is kijelölhető), majd nyomd meg újra a Töröl gombot.",
+                                parent=self)
+            return
+        self._pillanat()
+        for c in ck:
+            self.sz.cimkoord_torol(c)
+        self._naplo("".join(f"  {s}\n" for s in self.sz.naplo[-len(ck):]))
+        self.kijelolt = []
+        self._frissit()
+
+    def hrsz_ablak(self):
+        fr = [o for o in self.kijelolt if o is not None and o.tipus == "FOLDRESZLETEK"]
+        if len(fr) != 1:
+            messagebox.showinfo("E-ING", "Probléma: a helyrajzi szám átírásához pontosan egy földrészletet kell "
+                                "kijelölni.\n\nMegoldás: kattints a földrészletre a rajzon, majd nyomd meg újra a "
+                                "Hrsz gombot.", parent=self)
+            return
+        f = fr[0]
+        if self.a.allapot(f) == "valtozatlan":
+            if not messagebox.askyesno("E-ING", f"A(z) {f.get('HRSZ')} földrészlet a változásban nem szerepel. "
+                                       "Meglévő földrészlet helyrajzi számát csak földhivatali határozat alapján "
+                                       "szabad átírni.\n\nMégis átírod?", parent=self):
+                return
+        from tkinter import simpledialog
+        uj = simpledialog.askstring("Helyrajzi szám", f"Új helyrajzi szám a(z) {f.get('HRSZ')} helyett:",
+                                    initialvalue=f.get("HRSZ"), parent=self)
+        if uj and uj.strip() != f.get("HRSZ"):
+            self._szerk(self.sz.hrsz_atnevez, f, uj)
+
+    def arva_torol(self):
+        n = self._szerk(self.sz.arva_pontok_torol)
+        if n is None:
+            return
+        if n is True or n == 0:
+            if self.visszavon:
+                self.visszavon.pop()
+            messagebox.showinfo("E-ING", "Nincs törölhető árva pont: minden új részletpont valamelyik határ vagy "
+                                "épület töréspontja.\n\nAz adatszolgáltatásban kapott árva pontokat az Import-"
+                                "összesítő mutatja; azokat csak indokolt esetben töröld (Töröl gomb a kijelölt "
+                                "pontra).", parent=self)
+            return
+        messagebox.showinfo("E-ING", f"{n} árva (sehol nem használt) új részletpont törölve.", parent=self)
 
     def epulet_torol(self):
         ep = [o for o in self.kijelolt if o.tipus == "EPULETEK"]

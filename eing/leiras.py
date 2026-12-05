@@ -34,6 +34,11 @@ MEZO_NEV = {
 
 # az ellenőrzési hibák megoldása (mit kell tenni) – a hibafajta szerint
 MEGOLDAS = {
+    "PONT_KOZEL": "Ha ugyanaz a pont: TM (töréspont mozgatása) paranccsal húzd rá az egyiket a másikra, vagy töröld a "
+                  "fölöslegeset (TT). Ha valóban két külön pont (pl. kerítés és épületsarok), hagyd, de a mérési "
+                  "vázlaton jelöld.",
+    "CIMKOORD": "E-ING objektumok › Címkoordináta › Áthelyez (CKM): tedd a földrészlet (épületcímnél az épület) "
+                "belsejébe, a töréspontoktól legalább 1 m-re.",
     "SEMA": "Jelöld ki az objektumot (kattints a sorra), és az Adatok fülön / dupla kattintással az adatlapon javítsd "
             "a mezőt. Ha „így érkezett az adatszolgáltatásban”, és a változás nem érinti, hagyd: nem a te hibád.",
     "OBJ_FELS": "Dupla kattintás az objektumra → adatlap: válassz a rétegen engedett objektumféleségek közül.",
@@ -79,6 +84,7 @@ HIBA_CIM = {
     "TERULET": "Területeltérés", "FRSZ_ID": "Hiányzó kapcsolat a földrészlettel", "EPULET_HATAR": "Épület a telekhatáron",
     "HRSZ": "Helyrajzi szám", "TOPOLOGIA": "Geometriai hiba", "KOTELEZO": "Hiányzó kötelező adat",
     "VALTOZAS": "Változási keret", "MUNKATERULET": "Munkaterületen kívüli változás", "KOD": "Érvénytelen kód",
+    "PONT_KOZEL": "Közeli pontok eltérő pontszámmal", "CIMKOORD": "Címkoordináta helye",
 }
 
 

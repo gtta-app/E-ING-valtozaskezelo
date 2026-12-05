@@ -101,6 +101,57 @@ def _rajzolok():
                                         vonal(d, k, a, a, [(7, 14), (17, 14), (17, 21), (7, 21)], 1.4, True))
     R["_kepernyo"] = lambda d, k, s, a: (nyil(d, k, s, 9, 9, 3, 3), nyil(d, k, s, 15, 9, 21, 3), nyil(d, k, s, 9, 15, 3, 21),
                                          nyil(d, k, s, 15, 15, 21, 21), vonal(d, k, a, a, [(9, 9), (15, 9), (15, 15), (9, 15)], 1.3, True))
+    # ---- E-ING műveletek
+    def telek(d, k, s, a, x0=3, y0=4, x1=21, y1=20):
+        vonal(d, k, s, a, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 1.6, True)
+    R["@felosztas"] = lambda d, k, s, a: (telek(d, k, s, a), vonal(d, k, a, a, [(12, 2), (12, 22)], 2))
+    R["@egyesites"] = lambda d, k, s, a: (telek(d, k, s, a), vonal(d, k, a, a, [(12, 4), (12, 20)], 1.2),
+                                          vonal(d, k, a, a, [(9, 12), (15, 12)], 2), vonal(d, k, a, a, [(12, 9), (12, 15)], 2))
+    R["@hatarrendezes"] = lambda d, k, s, a: (telek(d, k, s, a), vonal(d, k, a, a, [(10, 4), (14, 20)], 2),
+                                              nyil(d, k, s, 6, 12, 10, 12, 1.2))
+    R["@osztas"] = lambda d, k, s, a: (telek(d, k, s, a), vonal(d, k, a, a, [(9, 4), (9, 20)], 1.4),
+                                       vonal(d, k, a, a, [(15, 4), (15, 20)], 1.4))
+    R["@muvelesi_ag"] = lambda d, k, s, a: (telek(d, k, s, a), [vonal(d, k, a, a, [(x, 20), (x + 6, 13)], 1.1) for x in (5, 10, 15)],
+                                            vonal(d, k, s, a, [(3, 12), (21, 12)], 1.2))
+    R["@hrsz"] = lambda d, k, s, a: (telek(d, k, s, a), vonal(d, k, a, a, [(7, 15), (17, 9)], 1.8),
+                                     vonal(d, k, a, a, [(7, 9), (11, 9)], 1.6), vonal(d, k, a, a, [(13, 15), (17, 15)], 1.6))
+    R["@adatok"] = lambda d, k, s, a: (vonal(d, k, s, a, [(4, 3), (20, 3), (20, 21), (4, 21)], 1.5, True),
+                                       [vonal(d, k, s, a, [(7, y), (10, y)], 1.4) for y in (8, 12, 16)],
+                                       [vonal(d, k, a, a, [(12, y), (17, y)], 1.4) for y in (8, 12, 16)])
+    R["@epulet"] = lambda d, k, s, a: (vonal(d, k, s, a, [(4, 11), (12, 4), (20, 11), (20, 20), (4, 20)], 1.6, True),
+                                       vonal(d, k, a, a, [(12, 11), (12, 18)], 1.8), vonal(d, k, a, a, [(8.5, 14.5), (15.5, 14.5)], 1.8))
+    R["@epulet_torol"] = lambda d, k, s, a: (vonal(d, k, s, a, [(4, 11), (12, 4), (20, 11), (20, 20), (4, 20)], 1.6, True),
+                                             vonal(d, k, a, a, [(9, 12), (15, 18)], 1.8), vonal(d, k, a, a, [(15, 12), (9, 18)], 1.8))
+    R["ck"] = lambda d, k, s, a: (kor(d, k, s, 12, 11, 6, 1.6), pont(d, k, a, 12, 11, 2), vonal(d, k, s, a, [(12, 17), (12, 22)], 1.4),
+                                  vonal(d, k, a, a, [(17, 19), (23, 19)], 1.6), vonal(d, k, a, a, [(20, 16), (20, 22)], 1.6))
+    R["ckm"] = lambda d, k, s, a: (kor(d, k, s, 7, 8, 4.5, 1.4), pont(d, k, a, 7, 8, 1.6), nyil(d, k, a, 10, 12, 19, 20, 1.6))
+    R["@ck_torol"] = lambda d, k, s, a: (kor(d, k, s, 11, 11, 6, 1.6), pont(d, k, s, 11, 11, 1.8),
+                                         vonal(d, k, a, a, [(16, 16), (22, 22)], 1.8), vonal(d, k, a, a, [(22, 16), (16, 22)], 1.8))
+    R["@arva"] = lambda d, k, s, a: (vonal(d, k, s, a, [(3, 18), (12, 18)], 1.4), pont(d, k, s, 3, 18, 2), pont(d, k, s, 12, 18, 2),
+                                     kor(d, k, a, 18, 8, 3.5, 1.6), vonal(d, k, a, a, [(14, 4), (22, 12)], 1.4))
+    R["@ellenoriz"] = lambda d, k, s, a: (kor(d, k, s, 12, 12, 9, 1.6), vonal(d, k, a, a, [(7, 12), (11, 16), (17, 8)], 2.2))
+    R["@kovetkezo"] = lambda d, k, s, a: (vonal(d, k, s, a, [(5, 5), (5, 19)], 1.6), nyil(d, k, a, 8, 12, 20, 12, 2),
+                                          pont(d, k, s, 5, 12, 2))
+    R["@import"] = lambda d, k, s, a: (vonal(d, k, s, a, [(4, 10), (4, 20), (20, 20), (20, 10)], 1.6), nyil(d, k, a, 12, 3, 12, 15, 1.8))
+    R["@rt_terkep"] = lambda d, k, s, a: (vonal(d, k, s, a, [(3, 6), (9, 3), (15, 6), (21, 3), (21, 18), (15, 21), (9, 18), (3, 21)], 1.4, True),
+                                          vonal(d, k, a, a, [(9, 3), (9, 18)], 1.1), vonal(d, k, a, a, [(15, 6), (15, 21)], 1.1))
+    R["@rt_vazrajz"] = lambda d, k, s, a: (telek(d, k, s, a), vonal(d, k, a, a, [(12, 4), (12, 20)], 1.4),
+                                           [pont(d, k, a, x, y, 1.6) for x, y in ((3, 4), (21, 4), (21, 20), (3, 20), (12, 4), (12, 20))])
+    R["@rt_vazlat"] = lambda d, k, s, a: (telek(d, k, s, a), vonal(d, k, a, a, [(6, 15), (18, 15)], 1.1),
+                                          vonal(d, k, a, a, [(6, 13), (6, 17)], 1.1), vonal(d, k, a, a, [(18, 13), (18, 17)], 1.1),
+                                          vonal(d, k, a, a, [(9, 9), (15, 9)], 1.4))
+    R["@vazrajz"] = lambda d, k, s, a: (vonal(d, k, s, a, [(5, 2), (15, 2), (20, 7), (20, 22), (5, 22)], 1.5, True),
+                                        vonal(d, k, s, a, [(15, 2), (15, 7), (20, 7)], 1.2), vonal(d, k, a, a, [(8, 12), (17, 12)], 1.4),
+                                        vonal(d, k, a, a, [(8, 16), (17, 16)], 1.4), vonal(d, k, a, a, [(12, 9), (12, 19)], 1.4))
+    R["@koord"] = lambda d, k, s, a: (vonal(d, k, s, a, [(4, 3), (20, 3), (20, 21), (4, 21)], 1.5, True),
+                                      vonal(d, k, s, a, [(9, 3), (9, 21)], 1.1),
+                                      [vonal(d, k, a, a, [(11, y), (18, y)], 1.3) for y in (7, 11, 15, 19)],
+                                      [vonal(d, k, a, a, [(6, y), (7.5, y)], 1.3) for y in (7, 11, 15, 19)])
+    R["@ment"] = lambda d, k, s, a: (vonal(d, k, s, a, [(3, 3), (18, 3), (21, 6), (21, 21), (3, 21)], 1.6, True),
+                                     vonal(d, k, a, a, [(7, 3), (7, 9), (16, 9), (16, 3)], 1.4),
+                                     vonal(d, k, s, a, [(7, 21), (7, 14), (17, 14), (17, 21)], 1.4))
+    R["@dxf"] = lambda d, k, s, a: (vonal(d, k, s, a, [(5, 2), (15, 2), (20, 7), (20, 22), (5, 22)], 1.5, True),
+                                    vonal(d, k, a, a, [(8, 18), (11, 11), (14, 15), (17, 9)], 1.6))
     R["_visszavon"] = lambda d, k, s, a: (iv(d, k, s, 13, 13, 7, 180, 420, 1.8), nyil(d, k, a, 7, 13, 6, 17))
     R["_ujra"] = lambda d, k, s, a: (iv(d, k, s, 11, 13, 7, 120, 360, 1.8), nyil(d, k, a, 17, 13, 18, 17))
     return R
