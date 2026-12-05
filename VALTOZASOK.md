@@ -1,6 +1,6 @@
 # Változásnapló
 
-## Fejlesztés alatt
+## 1.1.1 – 2026.12.05
 
 - **Figyelmeztetés a vezetékjognál:** az E-ING 2026. 11. 14-i tájékoztatója szerint az új miniszteri rendelet
   hatálybalépéséig az új jogot (vezetékjog, szolgalom) nem az E-ING-ben kell benyújtani; a program ezt a Vezetékjog
