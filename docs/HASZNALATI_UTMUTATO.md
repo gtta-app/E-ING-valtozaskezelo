@@ -107,14 +107,14 @@ változási GML mentése. A „Mentés” akkor lesz aktuális, ha volt változ�
 
 | Menü | Menüpontok |
 |---|---|
-| Fájl | „Megnyitás…” (Ctrl+O), „Próbaállomány”, „Változási GML mentése…” (Ctrl+S), „DXF export (CAD-hez)…”, „Rajzelemek DXF-ből…”, „Koordinátajegyzék betöltése…”, „Új pontok koordinátajegyzéke…”, „Nyomtatás PDF-be…”, „Kép mentése (SVG, PNG)…”, „Rajz másolása a vágólapra” |
+| Fájl | „Megnyitás (GML, ZIP, ASICE)…” (Ctrl+O), „Adatszolgáltatás mappából…”, „Próbaállomány”, „Változási GML mentése…” (Ctrl+S), „DXF export (CAD-hez)…”, „Rajzelemek DXF-ből…”, „Koordinátajegyzék betöltése…”, „Új pontok koordinátajegyzéke…”, „Nyomtatás PDF-be…”, „Kép mentése (SVG, PNG)…”, „Rajz másolása a vágólapra” |
 | Szerkesztés | „Visszavonás” (Ctrl+Z), „Újra” (Ctrl+Y), „Kijelölt objektum adatai…”, „Segédrajz törlése” |
 | Nézet | „Teljes nézet”, „Rétegek…”, „Teljes képernyő” (F11), „Raszteres háttér betöltése…”, „Háttér halványítása / élesítése”, „Raszteres hátterek eltávolítása”, „Rajztípus: E-ING térkép”, „Rajztípus: változási vázrajz”, „Rajztípus: mérési vázlat” |
 | Terület | a telekalakítási változástípusok, „Osztás adott területre…”, „Jogi terület: ráosztás”, „Jogi terület: községi gyűjtő”, „Területszámítás táblázat”, „Területszámítási jegyzőkönyv (koordinátákból)…”, „Munkaterület: a kijelölt földrészletek”, „Munkaterület megszüntetése” |
 | Épület | „Új épület”, „Kijelölt épület törlése”, „Művelési ág, minőségi osztály”, töréspont mozgatása / beszúrása / törlése (parancssorban: TM, TB, TT) |
 | Ellenőrzés | „Ellenőrzés futtatása” (F9), „Következő hiba”, „Ellenőrzési beállítások…”, „Ellenőrző mérés (betöltött koordinátákból)…”, „Hibák magyarázata (szövegesen)” |
 | Vázrajz | „Változási vázrajz és területkimutatás…”, „Koordinátajegyzék (új és megszűnő pontok)…”, „Aranykorona-értékek (AK/ha)…”, „Érintett szomszédok (kiértesítéshez)…”, „Új határok méretezése”, „Ortogonális méretezés (a rajzolt alapvonalra)”, „Változás leírása (szövegesen)” |
-| E-ING | „Adatigénylés előkészítése…”, „E-ING megnyitása a böngészőben”, „Kapott adatszolgáltatás megnyitása (ZIP vagy GML)…”, „Letöltések figyelése (új adatszolgáltatás)” (be/ki), „Igénylések naplója…” |
+| E-ING | „Adatigénylés előkészítése…”, „E-ING megnyitása a böngészőben”, „Kapott adatszolgáltatás megnyitása (ZIP, ASICE vagy GML)…”, „Letöltések figyelése (új adatszolgáltatás)” (be/ki), „Igénylések naplója…” |
 | Eszközök | „Szöveges parancs…”, „Pontok vonallá (pontszámokból)…” |
 
 ### Munkamenet röviden
@@ -287,7 +287,9 @@ Nagyítás: egérgörgő a kurzor körül; mozgatás: jobb vagy középső gombb
 #### Adatcsere a CAD-programmal
 
 - Fájl › „DXF export (CAD-hez)…”: `<név>_eing.dxf` az E-ING rétegekkel, az új/módosult objektumok külön rétegen, a
-  teljes segédrajz, és üres szerkesztőrétegek (EING_VAGO, EING_EPULET_UJ, EING_RESZ).
+  teljes segédrajz, és üres szerkesztőrétegek (EING_VAGO, EING_EPULET_UJ, EING_RESZ). Minden szöveg Arial
+  betűtípusú (az ékezetes betűk minden CAD-programban jól jelennek meg); a címkoordináta jelkulcsként (blokk: kör
+  ponttal) és a házszámmal kerül át, a feliratok réteg szövegei is.
 - Fájl › „Rajzelemek DXF-ből…”: a DXF vonalai, törtvonalai, körei, ívei, pontjai és szövegei a segédrajzba kerülnek. Az
   EING_* állományrétegek tartalmát nem hozza be; az EING_VAGO / EING_EPULET_UJ / EING_RESZ réteg tartalma a SEGED rétegre
   kerül. Így a vágóvonal a CAD-programban is megrajzolható.
@@ -333,7 +335,10 @@ oszlopában szerepel (például „beépítettség 14,0 %”) – az épületek 
 ### Ellenőrzés
 
 Ellenőrzés › „Ellenőrzés futtatása” (F9). Az eredmény az „Ellenőrzés” fülön jelenik meg; egy sorra kattintva a rajz a
-hibás helyre ugrik. A „Következő hiba” sorban végiglépteti a tételeket.
+hibás helyre ugrik. A „Következő hiba” sorban végiglépteti a tételeket. Minden sor megmondja a hiba fajtáját és a
+konkrét objektumot (pl. „Címkoordináta 12 (144/1): a KCR-azonosító mező üres, pedig egész számot vár”); ha a hiba már a
+kapott adatszolgáltatásban is így volt, ezt is jelzi. A kapott adatban üresen érkező, nem kötelező számmezőket (pl.
+KCR-azonosító) a program mentéskor elhagyja – a szabvány szerint ez ugyanazt jelenti.
 
 Az ellenőrzések (zárójelben a beállításokban látható név):
 
@@ -464,12 +469,57 @@ oldala. A letöltések figyelése automatikusan bekapcsol.
 
 #### Az adatszolgáltatás átvétele
 
+Az FTTR az adatszolgáltatást hrsz-enként egy-egy aláírt konténerben (`.asice`) adja, gyakran több konténert egy ZIP-be
+csomagolva. Egy konténerben van a térképi kivágat (GML), a földkönyv (XML és PDF), a szomszédos földrészletek földkönyve,
+a kísérőbizonylat és a metaadatok. **Semmit nem kell kézzel kibontani**: a program elfogadja
+
+- a letöltött **ZIP**-et (benne ASICE-konténerek, GML vagy további ZIP);
+- egy **ASICE**-konténert;
+- egy **GML**-t;
+- egy **mappát** (Fájl › „Adatszolgáltatás mappából…”), amelyben ezek vannak.
+
+Megnyitáskor a program
+1. mindent kibont a ZIP mellé, egy `<név>_kibontva` mappába, konténerenként külön almappába – a PDF-ek (földkönyv,
+   kísérőbizonylat, záradék) ott kézzel is elérhetők;
+2. a GML-eket **egy állománnyá vonja össze**: az átfedő objektumok (azonos objektumazonosító) egyszer szerepelnek; az
+   összevont állomány `<név>_osszevont.gml` néven a kibontási mappába kerül, a munka ebből folyik;
+3. beolvassa a **földkönyvi adatokat** (cím, terület, művelési ág, kivett / közterület, a jogosultak neve és hányada) –
+   ezek kijelöléskor az **Adatok** fülön látszanak;
+4. megmutatja az **import-összesítőt** (lásd lent).
+
+Hogyan nyitható meg:
 - **Letöltés-figyelés** (E-ING › „Letöltések figyelése (új adatszolgáltatás)”): a program 3 másodpercenként nézi a
-  felhasználó Letöltések mappáját. Ha új, teljesen letöltött ZIP vagy GML érkezik, amely E-ING-adatszolgáltatásnak
-  látszik, megkérdezi: „Megérkezett: <név> Megnyitod most?”. A ZIP-et egy mellette létrehozott `eing_adatszolgaltatas`
-  mappába bontja ki, és a benne lévő GML-t nyitja meg.
-- **Kézzel:** E-ING › „Kapott adatszolgáltatás megnyitása (ZIP vagy GML)…”.
+  Letöltések mappát; ha új, teljesen letöltött ZIP, ASICE vagy GML érkezik, amely E-ING-adatszolgáltatás, felajánlja a
+  megnyitását.
+- **Kézzel:** Fájl › „Megnyitás (GML, ZIP, ASICE)…” (Ctrl+O), vagy E-ING › „Kapott adatszolgáltatás megnyitása (ZIP,
+  ASICE vagy GML)…”.
 - **„E-ING megnyitása a böngészőben”**: az E-ING belépési oldala (ügyfélkapus azonosítással).
+
+#### Import-összesítő
+
+Megnyitás után rögtön megjelenik (később: Ellenőrzés › „Import-összesítő…”). Két füle van:
+- **Rétegek:** rétegenként az objektumok száma.
+- **Hibák, figyelmeztetések:** a kapott térkép hibái, amelyek miatt a szerkesztés vagy a leadás elakadhat – mindegyik
+  konkrét helyen, EOV-koordinátával:
+  - *árva részletpont* – egyetlen határ vagy épület töréspontja sem;
+  - *ismétlődő pont* – ugyanazon a helyen két részletpont; *ugyanaz a pontszám két helyen* (5 m-en belül);
+  - *töréspont részletpont nélkül*;
+  - *nem csatlakozó határ* – egy földrészlet töréspontja a szomszéd határára esik, de a szomszédnak ott nincs
+    töréspontja; *nem illeszkedő töréspont* – két földrészlet töréspontja 1–20 cm-re van egymástól;
+  - *földrészletek átfedése*, *hézag a földrészletek között*;
+  - *címkoordináta a földrészleten kívül*, *geometria nélküli objektum*.
+
+A „Tételek” listával fajtánként szűrhető; egy sor dupla kattintásra vagy a „Kijelölés a térképen” gombbal a rajzon
+megjelenik (piros célkereszt, a hozzá tartozó objektum kijelölve). A lista másolható (táblázatba illeszthető) és
+CSV-be menthető.
+
+#### Adatok fül – a kijelölt objektum adatai
+
+Ha egy objektumra kattintasz (földrészlet, épület, részletpont, címkoordináta), az alsó részen az **Adatok** fül
+mutatja minden adatát érthető néven (a kódok mellett a jelentésük, pl. település neve, művelési ág), a számított
+területet és kerületet, pontnál a koordinátát, és ha az adatszolgáltatásban volt földkönyv, a földkönyvi adatokat is
+(cím, földkönyvi terület, művelési ág, kivett, közterület, jogosultak és hányaduk). A kijelölt objektum a rajzon kék;
+a címkoordináta jelkulccsal (kör, a közepén ponttal) és a házszámmal látszik.
 
 #### Igénylések naplója
 

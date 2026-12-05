@@ -1116,6 +1116,20 @@ class Rajzlap(ttk.Frame):
             return legj
         from shapely.geometry import Point
         q = Point(p)
+        # pontszerű objektumok (címkoordináta, részletpont) a kurzor közelében – ha a rétegük látszik
+        pontos, dp = None, r
+        R = getattr(self, "reteg", {}) or {}
+        for tip, kulcs in (("CIMKOORDINATA", "cimkoord"), ("RESZLETPONTOK", "reszletpont")):
+            if kulcs in R and not R[kulcs].get():
+                continue
+            for o in self.g.a.tipusu(tip):
+                g = o.geometria
+                if isinstance(g, tuple):
+                    d = math.hypot(g[0] - p[0], g[1] - p[1])
+                    if d <= dp:
+                        pontos, dp = o, d
+            if pontos is not None:
+                return pontos
         for tip in ("EPULETEK", "FOLDRESZLETEK"):
             for o in self.g.a.tipusu(tip):
                 if o.geometria and GE.poligon(o.geometria).contains(q):
@@ -1809,6 +1823,14 @@ class Rajzlap(ttk.Frame):
                 for p, _ in C.fogok(e):
                     x, y = self._kep(*p)
                     v.create_rectangle(x - 4, y - 4, x + 4, y + 4, fill=Z["kiemelo"], outline=Z["kartya"])
+        jel = getattr(self, "jelolo", None)                # az import-összesítőből / ellenőrzésből mutatott hely
+        if jel is not None and e0 <= jel[0] <= e1 and n0 <= jel[1] <= n1:
+            x, y = self._kep(*jel)
+            v.create_oval(x - 11, y - 11, x + 11, y + 11, outline=Z["hiba"], width=2)
+            v.create_line(x - 17, y, x - 5, y, fill=Z["hiba"], width=2)
+            v.create_line(x + 5, y, x + 17, y, fill=Z["hiba"], width=2)
+            v.create_line(x, y - 17, x, y - 5, fill=Z["hiba"], width=2)
+            v.create_line(x, y + 5, x, y + 17, fill=Z["hiba"], width=2)
         self._meretarany(w, h, m)
         self.dinamikus()
 
@@ -1951,15 +1973,26 @@ class Rajzlap(ttk.Frame):
                     continue
                 x, y = self._kep(bb[0], bb[1])
                 szin = Z["ok"] if a.allapot(o) == "uj" else Z["halvany"]
+                if o in self.g.kijelolt:                     # kijelölt pont: kiemelve
+                    szin = Z["kiemelo"]
+                    v.create_oval(x - 6, y - 6, x + 6, y + 6, outline=szin, width=2)
                 v.create_oval(x - 2, y - 2, x + 2, y + 2, fill=szin, outline="")
                 if R["pontszam"].get() and m > 7:
                     v.create_text(x + 4, y - 6, text=o.get("PONTSZAM") or "", anchor="w", fill=szin, font=("Segoe UI", 7))
         if R["cimkoord"].get():
             for o, gy, bb in tetel:
                 if o.tipus == "CIMKOORDINATA":
+                    # jelkulcs (195): kör a középpontjában ponttal, mellette a házszám (FELIRAT)
                     x, y = self._kep(bb[0], bb[1])
-                    v.create_oval(x - 3, y - 3, x + 3, y + 3, fill=Z["szoveg"] if a.allapot(o) != "valtozatlan" else "",
-                                  outline=Z["szoveg"])
+                    kij = o in self.g.kijelolt
+                    szin = Z["kiemelo"] if kij else Z["szoveg"]
+                    r = 5 if kij else 4
+                    v.create_oval(x - r, y - r, x + r, y + r, outline=szin, width=2 if kij else 1.2,
+                                  fill="" if a.allapot(o) == "valtozatlan" else Z["valasztott"])
+                    v.create_oval(x - 1, y - 1, x + 1, y + 1, fill=szin, outline=szin)
+                    if m > 2 and (o.get("FELIRAT") or ""):
+                        v.create_text(x + 7, y, text=o.get("FELIRAT"), anchor="w", fill=szin,
+                                      font=("Segoe UI", 8, "bold") if kij else ("Segoe UI", 8))
         if R["segedpont"].get():
             for nev, (pe, pn) in list(getattr(self.g, "kulso_pontok", {}).items()) + list(self.g._geo_pontok().items()):
                 if e0 <= pe <= e1 and n0 <= pn <= n1:
