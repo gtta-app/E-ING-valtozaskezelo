@@ -215,7 +215,10 @@ class EingLap(ttk.Frame):
                         ("Árva új részletpontok törlése", self.arva_torol, None), None,
                         ("Címkoordináta elhelyezése", rl("ck"), "CK"), ("Címkoordináta áthelyezése", rl("ckm"), "CKM"),
                         ("Kijelölt címkoordináta törlése", self.cimkoord_torol, None), None,
-                        ("Helyrajzi szám átírása…", self.hrsz_ablak, None))),
+                        ("Helyrajzi szám átírása…", self.hrsz_ablak, None), None,
+                        ("Vezetékjog: áttekintő állomány több adatszolgáltatásból…", self.vj_attekinto, None),
+                        ("Vezetékjog a kijelölt nyomvonalra…", self.vezetekjog_ablak, "VJ"),
+                        ("Vezetékjog szétosztása földrészletenként…", self.vj_szetosztas, None))),
             ("Ellenőrzés", (("Ellenőrzés futtatása", self.ellenoriz, "F9"), ("Következő hiba", self.kovetkezo_hiba, None),
                             ("Import-összesítő (árva pontok, nem csatlakozó határok…)", self.import_osszesito, None),
                             ("Ellenőrzési beállítások…", self.ellenorzes_beallitas, None),
@@ -1338,6 +1341,7 @@ class EingLap(ttk.Frame):
         self.sz = EV.Szerkeszto(a)
         self.sz.terulet_mod = self.terulet_mod.get()
         self.munkaterulet = None
+        self._vj_forras = None
         self.visszavon, self.kijelolt = [], []
         self._ellenorzott = self._mentve = None
         self.rl.ent, self.rl.kij = [], set()
@@ -1493,9 +1497,9 @@ class EingLap(ttk.Frame):
         """A rajzlap szalagjának „@” gombjai (E-ING objektumok, Ellenőrzés fül)."""
         if k.startswith("rt_"):
             return self.rajztipus(k[3:])
-        if k in ("mert_be", "meretforma", "felirat_auto"):
+        if k in ("mert_be", "meretforma", "felirat_auto", "vj_attekinto"):
             return {"mert_be": self.koord_be, "meretforma": self.meretforma_ablak,
-                    "felirat_auto": self.felirat_auto_valt}[k]()
+                    "felirat_auto": self.felirat_auto_valt, "vj_attekinto": self.vj_attekinto}[k]()
         if not self._van():
             return
         egyszeru = {"egyesites": "egyesites", "felosztas": "felosztas", "hatarrendezes": "hatarrendezes",
@@ -1509,9 +1513,139 @@ class EingLap(ttk.Frame):
          "epulet_torol": self.epulet_torol, "ck_torol": self.cimkoord_torol, "arva": self.arva_torol,
          "ellenoriz": self.ellenoriz, "kovetkezo": self.kovetkezo_hiba, "import": self.import_osszesito,
          "vazrajz": self.vazrajz, "koord": self.koord_jegyzek, "ment": self.ment, "dxf": self.dxf_ki,
-         "vazlat": self.meresi_vazlat, "mert_be": self.koord_be, "azonositas": self.azonositas_ablak, "atszamoz": self.atszamoz_ablak,
+         "vazlat": self.meresi_vazlat, "vezetekjog": self.vezetekjog_ablak, "vj_attekinto": self.vj_attekinto,
+         "vj_szetoszt": self.vj_szetosztas, "mert_be": self.koord_be, "azonositas": self.azonositas_ablak, "atszamoz": self.atszamoz_ablak,
          "pontkod": self.pontkod_ablak, "hatarok": self.hatarok_meretezese, "ortogonalis": self.ortogonalis_meretezes,
          "meretforma": self.meretforma_ablak, "felirat_auto": self.felirat_auto_valt}[k]()
+
+    # ================================================================ vezetékjog
+    def _vj_hiba(self, e, cim="Vezetékjog"):
+        if isinstance(e, ValueError):
+            p_, _, m_ = str(e).partition(" Megoldás: ")
+            self._uzenet(p_, m_ or "Ellenőrizd az adatokat, és próbáld újra.", cim)
+        else:
+            messagebox.showerror(cim, _LR.hibauzenet(e), parent=self)
+
+    def _vj_vonalak(self):
+        return [e["p"] for e in self.rl.kijelolt_objektumok()
+                if isinstance(e, dict) and e.get("t") == "vonal" and len(e.get("p") or ()) >= 2]
+
+    def vezetekjog_ablak(self):
+        """Vezetékjog: a kijelölt nyomvonal(ak) körüli sáv → érintett földrészletek (CSV az igényléshez) és
+        földrészletenként szolgalmi jogi terület."""
+        if not self._van():
+            return
+        from eing import vezetekjog as VJ
+        vonalak = self._vj_vonalak()
+        if not vonalak:
+            self._uzenet("Nincs kijelölt nyomvonal.", "Rajzold meg a vezeték tengelyét vonallal (VONAL / PVONAL), vagy "
+                         "töltsd be DXF-ből, jelöld ki, majd indítsd újra a Vezetékjog parancsot.", "Vezetékjog")
+            return
+        all_ = self._eing_all()
+        w, f = self._parbeszed("Vezetékjog (szolgalmi jog területe)")
+        bal = tk.StringVar(value=all_.get("vj_bal", "1.0"))
+        jobb = tk.StringVar(value=all_.get("vj_jobb", "1.0"))
+        fel = tk.StringVar(value=all_.get("vj_felirat", "v"))
+        ttk.Label(f, text=f"Nyomvonal: {len(vonalak)} kijelölt vonal", style="Card.TLabel").grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 8))
+        for i, (t, v) in enumerate((("Sáv a tengelytől balra (m)", bal), ("Sáv a tengelytől jobbra (m)", jobb),
+                                     ("Felirat", fel)), 1):
+            ttk.Label(f, text=t, style="Card.TLabel").grid(row=i, column=0, sticky="w", pady=2)
+            ttk.Entry(f, textvariable=v, width=10).grid(row=i, column=1, sticky="w", padx=(8, 0), pady=2)
+        info = tk.StringVar(value="")
+        ttk.Label(f, textvariable=info, style="CardMuted.TLabel", wraplength=TM.P(340)).grid(
+            row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+        def savp():
+            try:
+                b_, j_ = (float(x.get().replace(",", ".")) for x in (bal, jobb))
+            except ValueError:
+                raise ValueError("A sávszélesség nem szám. Megoldás: írj be métert, pl. 1,0 vagy 1.5.") from None
+            all_.update(vj_bal=bal.get(), vj_jobb=jobb.get(), vj_felirat=fel.get())
+            return VJ.sav(vonalak, b_, j_)
+
+        def csv_():
+            try:
+                lista = VJ.erintett(self.a, savp())
+                if not lista:
+                    raise ValueError("A sáv egyetlen földrészletet sem érint. Megoldás: ellenőrizd a nyomvonal helyét "
+                                     "és a sávszélességet.")
+                alap = os.path.splitext(self.ut)[0]
+                ut = alap + "_vezetekjog_igenyles.csv"
+                n = VJ.csv_igenyles(lista, ut)
+            except Exception as e:
+                return self._vj_hiba(e)
+            info.set(f"{n} érintett földrészlet → {os.path.basename(ut)}")
+            self._naplo(f"Vezetékjog – érintett földrészletek ({n}): "
+                        + ", ".join(fr.get("HRSZ") or "" for fr, _, _ in lista) + f"\n  Igénylési CSV: {ut}\n")
+            return ut
+
+        def letrehoz():
+            try:
+                s = savp()
+            except Exception as e:
+                return self._vj_hiba(e)
+            r = self._szerk(VJ.letrehoz, self.sz, s, fel.get().strip() or "v")
+            if r:
+                info.set(f"{len(r)} szolgalmi jogi terület létrehozva.")
+                self.rl.allapot(f"Vezetékjog: {len(r)} szolgalmi jogi terület. Több adatszolgáltatásnál: "
+                                "Szétosztás földrészletenként.")
+                w.destroy()
+            return r
+
+        g = ttk.Frame(f, style="Card.TFrame")
+        g.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        ttk.Button(g, text="Érintett földrészletek (CSV)", command=csv_).pack(side="left")
+        ttk.Button(g, text="Szolgalmi jogi terület létrehozása", style="Accent.TButton", command=letrehoz).pack(
+            side="left", padx=(6, 0))
+        ttk.Button(g, text="Bezár", command=w.destroy).pack(side="left", padx=(6, 0))
+        self._vezetekjog_ablak, self._vj_muv, self._vj_valtozok = w, (csv_, letrehoz), (bal, jobb, fel)
+
+    def vj_attekinto(self, utak=None):
+        """A vezeték mentén kapott adatszolgáltatások egy áttekintő állományba vonva (a sáv egyben szerkeszthető)."""
+        from eing import vezetekjog as VJ
+        utak = utak or filedialog.askopenfilenames(
+            parent=self, title="A vezeték mentén kapott adatszolgáltatások (több is kijelölhető)",
+            filetypes=[("E-ING állomány", "*.gml *.zip *.asice"), ("Minden fájl", "*.*")])
+        if not utak:
+            return None
+        try:
+            a, forras, ossz = VJ.attekinto(list(utak))
+            ut = os.path.splitext(utak[0])[0] + "_attekinto.gml"
+            a.ment(ut)
+            a.ut = ut
+        except Exception as e:
+            return self._vj_hiba(e, "Áttekintő állomány")
+        self._betolt(a, ut)
+        self.foldkonyv = {}
+        self._vj_forras = forras
+        self._naplo(f"Áttekintő állomány: {ossz['egysegek']} adatszolgáltatásból, {len(forras)} földrészlet, "
+                    f"{ossz['objektum']} objektum ({ossz['atfedes']} közös objektum egyszer).\n"
+                    + "".join(f"  ⚠ {h}\n" for h in ossz.get("figyelmeztetesek", [])))
+        self.rl.allapot("Áttekintő állomány betöltve: rajzold meg vagy jelöld ki a nyomvonalat, majd Vezetékjog.")
+        return ut
+
+    def vj_szetosztas(self, mappa=None):
+        """Földrészletenként külön változási állomány a vezetékjogból."""
+        if not self._van():
+            return None
+        from eing import vezetekjog as VJ
+        mappa = mappa or filedialog.askdirectory(parent=self, title="A földrészletenkénti változási állományok mappája",
+                                                 initialdir=os.path.dirname(self.ut or ""))
+        if not mappa:
+            return None
+        alap = os.path.splitext(os.path.basename(self.ut))[0].replace("_attekinto", "")
+        try:
+            ki = VJ.szetosztas(self.a, mappa, alap, getattr(self, "_vj_forras", None))
+        except Exception as e:
+            return self._vj_hiba(e, "Szétosztás")
+        self._naplo(f"Vezetékjog szétosztva ({len(ki)} változási állomány):\n"
+                    + "".join(f"  {h}: {u} ({n} új objektum)\n" for h, u, n in ki))
+        self.rl.allapot(f"Szétosztás kész: {len(ki)} változási állomány a(z) {mappa} mappában.")
+        messagebox.showinfo("Szétosztás", f"{len(ki)} változási állomány készült (földrészletenként egy):\n\n"
+                            + "\n".join(f"{h}  →  {os.path.basename(u)}" for h, u, _ in ki[:20])
+                            + ("\n…" if len(ki) > 20 else ""), parent=self)
+        return ki
 
     def _szerk(self, fn, *args):
         """Egy szerkesztő-művelet visszavonhatóan; a hiba üzenete Probléma + Megoldás formában az állapotsorba

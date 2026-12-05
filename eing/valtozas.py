@@ -30,6 +30,8 @@ TIPUSOK = {
     "epulet": "Épület felvétele / módosítása / törlése",
     "muvelesi_ag": "Művelési ág, minőségi osztály változása",
 }
+# a típusválasztóban nem szereplő, saját parancsú változások neve (üzenetekhez)
+TIPUS_NEV = dict(TIPUSOK, vezetekjog="Vezetékjog (szolgalmi jog területe)")
 
 
 class Szerkeszto:
@@ -71,7 +73,8 @@ class Szerkeszto:
         if self.valtozastipus and self.valtozastipus != t and t in ("felosztas", "egyesites", "hatarrendezes",
                                                                    "ujraosztas", "kisajatitas", "osztatlan", "kituzes148"):
             raise ValueError(f"Egy változási állományban egy telekalakítási típus kezelhető "
-                             f"(már: {TIPUSOK[self.valtozastipus]}).")
+                             f"(már: {TIPUS_NEV.get(self.valtozastipus, self.valtozastipus)}). Megoldás: mentsd el ezt a változást, "
+                             "a másikat külön változási állományban készítsd el (az adatszolgáltatás újbóli megnyitásával).")
         if t in ("felosztas", "egyesites", "hatarrendezes", "ujraosztas", "kisajatitas", "osztatlan", "kituzes148"):
             self.valtozastipus = t
 

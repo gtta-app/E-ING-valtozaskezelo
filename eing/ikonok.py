@@ -125,6 +125,15 @@ def _rajzolok():
     R["ck"] = lambda d, k, s, a: (kor(d, k, s, 12, 11, 6, 1.6), pont(d, k, a, 12, 11, 2), vonal(d, k, s, a, [(12, 17), (12, 22)], 1.4),
                                   vonal(d, k, a, a, [(17, 19), (23, 19)], 1.6), vonal(d, k, a, a, [(20, 16), (20, 22)], 1.6))
     R["ckm"] = lambda d, k, s, a: (kor(d, k, s, 7, 8, 4.5, 1.4), pont(d, k, a, 7, 8, 1.6), nyil(d, k, a, 10, 12, 19, 20, 1.6))
+    R["@vezetekjog"] = lambda d, k, s, a: (vonal(d, k, s, a, [(2, 8), (22, 8)], 1.0), vonal(d, k, s, a, [(2, 16), (22, 16)], 1.0),
+                                           vonal(d, k, a, a, [(2, 12), (22, 12)], 1.8),
+                                           vonal(d, k, s, a, [(9, 3), (9, 21)], 1.2), vonal(d, k, s, a, [(16, 3), (16, 21)], 1.2))
+    R["@vj_attekinto"] = lambda d, k, s, a: (vonal(d, k, s, a, [(3, 3), (13, 3), (13, 13), (3, 13)], 1.3, True),
+                                             vonal(d, k, s, a, [(11, 11), (21, 11), (21, 21), (11, 21)], 1.3, True),
+                                             vonal(d, k, a, a, [(4, 19), (20, 5)], 1.6))
+    R["@vj_szetoszt"] = lambda d, k, s, a: (vonal(d, k, a, a, [(3, 12), (21, 12)], 1.6),
+                                            vonal(d, k, s, a, [(3, 3), (10, 3), (10, 9), (3, 9)], 1.2, True),
+                                            vonal(d, k, s, a, [(14, 15), (21, 15), (21, 21), (14, 21)], 1.2, True))
     R["@ck_torol"] = lambda d, k, s, a: (kor(d, k, s, 11, 11, 6, 1.6), pont(d, k, s, 11, 11, 1.8),
                                          vonal(d, k, a, a, [(16, 16), (22, 22)], 1.8), vonal(d, k, a, a, [(22, 16), (16, 22)], 1.8))
     R["@arva"] = lambda d, k, s, a: (vonal(d, k, s, a, [(3, 18), (12, 18)], 1.4), pont(d, k, s, 3, 18, 2), pont(d, k, s, 12, 18, 2),

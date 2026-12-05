@@ -111,7 +111,7 @@ változási GML mentése. A „Mentés” akkor lesz aktuális, ha volt változ�
 | Szerkesztés | „Visszavonás” (Ctrl+Z), „Újra” (Ctrl+Y), „Kijelölt objektum adatai…”, „Segédrajz törlése” |
 | Nézet | „Teljes nézet”, „Rétegek…”, „Teljes képernyő” (F11), „Raszteres háttér betöltése…”, „Háttér halványítása / élesítése”, „Raszteres hátterek eltávolítása”, „Rajztípus: E-ING térkép”, „Rajztípus: változási vázrajz”, „Rajztípus: mérési vázlat” |
 | Terület | a telekalakítási változástípusok, „Osztás adott területre…”, „Jogi terület: ráosztás”, „Jogi terület: községi gyűjtő”, „Területszámítás táblázat”, „Területszámítási jegyzőkönyv (koordinátákból)…”, „Munkaterület: a kijelölt földrészletek”, „Munkaterület megszüntetése” |
-| Épület | „Új épület”, „Kijelölt épület törlése”, „Művelési ág, minőségi osztály”, töréspont mozgatása / beszúrása / törlése (parancssorban: TM, TB, TT) |
+| Épület | „Új épület”, „Kijelölt épület törlése”, „Művelési ág, minőségi osztály”, töréspont mozgatása / beszúrása / törlése (parancssorban: TM, TB, TT), árva pontok, címkoordináta (CK, CKM), „Helyrajzi szám átírása…”, vezetékjog: áttekintő állomány, sáv a kijelölt nyomvonalra (VJ), szétosztás földrészletenként |
 | Ellenőrzés | „Ellenőrzés futtatása” (F9), „Következő hiba”, „Ellenőrzési beállítások…”, „Ellenőrző mérés (betöltött koordinátákból)…”, „Hibák magyarázata (szövegesen)” |
 | Vázrajz | „Változási vázrajz és területkimutatás…”, „Mérési vázlat (PDF + zippelt DXF)”, „Koordinátajegyzék (új és megszűnő pontok)…”, „Aranykorona-értékek (AK/ha)…”, „Érintett szomszédok (kiértesítéshez)…”, „Új határok méretezése”, „Ortogonális méretezés (a rajzolt alapvonalra)”, „Változás leírása (szövegesen)” |
 | E-ING | „Adatigénylés előkészítése…”, „E-ING megnyitása a böngészőben”, „Kapott adatszolgáltatás megnyitása (ZIP, ASICE vagy GML)…”, „Letöltések figyelése (új adatszolgáltatás)” (be/ki), „Igénylések naplója…” |
@@ -195,6 +195,7 @@ Az **E-ING objektumok** fül csoportjai:
   sorszám is igazodik. Töröl – a kijelölt címkoordináta.
 - **Töréspontok:** Mozgat (`TM`), Beszúr (`TB`), Töröl (`TT`), Árva pont (az ebben a változásban felvett, sehol nem
   használt részletpontok törlése; a kapott adatszolgáltatás árva pontjait az Import-összesítő mutatja).
+- **Vezetékjog:** Áttekintő, Sáv (`VJ`), Szétosztás – lásd a „Vezetékjog több földrészleten át” részt.
 
 A **Pontok és méretek** fül:
 
@@ -254,6 +255,7 @@ megoldást; a rajz ilyenkor nem változik.
 | Töréspont törlése | `TT` | kattintás a töréspontra |
 | Címkoordináta | `CK` | kattintás a földrészleten (épületen) belül |
 | Címkoordináta áthelyezése | `CKM` | a címkoordináta, majd az új hely |
+| Vezetékjog a kijelölt nyomvonalra | `VJ` | (előtte a nyomvonal kijelölése), sávszélesség |
 | Mért / átvett / kitűzési méret | `DIMM`, `DIMA`, `DIMK` | két pont, méretvonal, majd az érték (Enter: a számított) |
 | Ellenőrzés | `ELL` (F9) | |
 | Távolság | `DI`, `DIST`, `TÁVOLSÁG` | hossz, irányszög (fok-perc-mperc), dY, dX |
@@ -443,6 +445,31 @@ megszűnő határ áthúzással, régi hrsz áthúzva; északjel és „A vázra
 címkoordináták; lábrész a záradék és az aláírás helyével; „A változási vázrajz a területkimutatással együtt érvényes!”.
 A területkimutatás „A változás előtti állapot” és „A változás utáni állapot” lapja: Hrsz, Alrészlet, Művelési ág, Min.
 o., Terület (m²), Kat. tiszta jöv. (AK), Megjegyzés, összesítő sorokkal.
+
+### Vezetékjog több földrészleten át
+
+Vezetékjog (szolgalmi jog területe) esetén a sáv sok földrészletet érint, és a beadáshoz földrészletenként külön
+változási állomány kell. A program menete (E-ING objektumok › Vezetékjog, vagy az Épület menü végén):
+
+1. **Érintett földrészletek az igényléshez.** Nyiss meg egy, a területet lefedő állományt, rajzold meg a vezeték
+   tengelyét vonallal (`VONAL` / `PVONAL`, vagy töltsd be DXF-ből), jelöld ki, majd **Sáv** (`VJ`). Add meg a sáv
+   szélességét a tengelytől balra és jobbra (méter), és kattints az „Érintett földrészletek (CSV)” gombra. Elkészül a
+   `<név>_vezetekjog_igenyles.csv` („Település;Fekvés;Hrsz”, pontosvesszővel, UTF-8) – ezzel igényelhető az
+   adatszolgáltatás. Az 1 m²-nél kisebb érintettség (a sáv csak súrolja a határt) nem kerül be.
+2. **Áttekintő állomány.** A kapott adatszolgáltatásokat (GML, ZIP, ASICE – több is kijelölhető) az **Áttekintő**
+   egy állományba vonja (`<első>_attekinto.gml`), a közös objektumok egyszer szerepelnek. A program megjegyzi, melyik
+   földrészlet melyik adatszolgáltatásból jött.
+3. **Szolgalmi jogi terület.** Jelöld ki a nyomvonalat, **Sáv**, majd „Szolgalmi jogi terület létrehozása”: minden
+   érintett földrészletre a sáv és a földrészlet metszete kerül szolgalmi jogi területként (Szolgalmi joggal érintett
+   területek réteg, a földrészlet hrsz-ével, a megadott felirattal, a jogi terület a számított terület egész m²-re
+   kerekítve), a töréspontokban új részletponttal. Visszavonható (Ctrl+Z). Ugyanabba a változási állományba
+   telekalakítás nem tehető.
+4. **Szétosztás.** A **Szétosztás** földrészletenként külön változási állományt készít a választott mappába
+   (`<név>_<hrsz>.gml`): mindegyik a földrészlet saját adatszolgáltatására épül, és csak a saját szolgalmi jogi
+   területét és a hozzá tartozó új részletpontokat tartalmazza. Ha az áttekintőben más változás is van (pl. épület),
+   a program szól, és nem bont.
+
+Ha csak egy adatszolgáltatásod van, a 2. lépés kimarad; a szétosztás ekkor a megnyitott állományra épül.
 
 ### Mérési vázlat egy kattintással
 

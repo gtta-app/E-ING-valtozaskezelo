@@ -67,7 +67,11 @@ SZALAG_CSOPORTOK = (
                            ("@ck_torol", "Töröl", "A kijelölt címkoordináta törlése"))),
         ("Töréspontok", (("tm", "Mozgat", "Töréspont mozgatása (TM)"), ("tb", "Beszúr", "Töréspont beszúrása (TB)"),
                          ("tt", "Töröl", "Töréspont törlése (TT)"),
-                         ("@arva", "Árva pont", "Árva részletpontok törlése (egyik határhoz sem tartoznak)"))))),
+                         ("@arva", "Árva pont", "Árva részletpontok törlése (egyik határhoz sem tartoznak)"))),
+        ("Vezetékjog", (("@vj_attekinto", "Áttekintő", "A vezeték mentén kapott adatszolgáltatások egy állományba vonva"),
+                        ("@vezetekjog", "Sáv", "Vezetékjog a kijelölt nyomvonalra: érintett földrészletek (CSV) és "
+                                               "szolgalmi jogi terület földrészletenként (VJ)"),
+                        ("@vj_szetoszt", "Szétosztás", "Földrészletenként külön változási állomány"))))),
     ("Pontok és méretek", (
         ("Pontok", (("@mert_be", "Mért pontok", "A terepi koordinátajegyzék betöltése (mért pontszámok)"),
                     ("@azonositas", "Azonosítás", "Azonosítási tábla: új pontszám ↔ mért pontszám"),
@@ -120,6 +124,7 @@ for _nev, _rov in (("vonal", "l line vonal"), ("tortvonal", "pl pline törtvonal
                    ("meret_mert", "dimm mértméret"), ("meret_atvett", "dima átvettméret"),
                    ("meret_kit", "dimk kitűzésiméret"), ("@atszamoz", "átszámoz atszamoz renum"),
                    ("@ellenoriz", "ell ellenőriz ellenoriz check"), ("@hrsz", "hrsz"), ("@arva", "árva arva"),
+                   ("@vezetekjog", "vj vezetékjog vezetekjog szolgalom"),
                    ("tavolsag", "di dist távolság tavolsag"), ("terulet", "aa area terület terulet"),
                    ("azonosit", "id azonosít azonosit"), ("lista", "li list lista"), ("ablak", "z zoom ablak"),
                    ("_teljes", "ze teljes extents"), ("_elozo", "zp előző elozo"), ("_retegek", "la layer rétegek retegek"),
