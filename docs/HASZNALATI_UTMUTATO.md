@@ -113,7 +113,7 @@ változási GML mentése. A „Mentés” akkor lesz aktuális, ha volt változ�
 | Terület | a telekalakítási változástípusok, „Osztás adott területre…”, „Jogi terület: ráosztás”, „Jogi terület: községi gyűjtő”, „Területszámítás táblázat”, „Területszámítási jegyzőkönyv (koordinátákból)…”, „Munkaterület: a kijelölt földrészletek”, „Munkaterület megszüntetése” |
 | Épület | „Új épület”, „Kijelölt épület törlése”, „Művelési ág, minőségi osztály”, töréspont mozgatása / beszúrása / törlése (parancssorban: TM, TB, TT), árva pontok, címkoordináta (CK, CKM), „Helyrajzi szám átírása…”, vezetékjog: áttekintő állomány, sáv a kijelölt nyomvonalra (VJ), szétosztás földrészletenként |
 | Ellenőrzés | „Ellenőrzés futtatása” (F9), „Következő hiba”, „Ellenőrzési beállítások…”, „Ellenőrző mérés (betöltött koordinátákból)…”, „Hibák magyarázata (szövegesen)” |
-| Vázrajz | „Változási vázrajz és területkimutatás…”, „Mérési vázlat (PDF + zippelt DXF)”, „Koordinátajegyzék (új és megszűnő pontok)…”, „Aranykorona-értékek (AK/ha)…”, „Érintett szomszédok (kiértesítéshez)…”, „Új határok méretezése”, „Ortogonális méretezés (a rajzolt alapvonalra)”, „Változás leírása (szövegesen)” |
+| Vázrajz | „Változási vázrajz és területkimutatás…”, „Mérési vázlat (PDF + zippelt DXF)”, „Beadási csomag (minden beadandó egy mappába)…”, „Kitűzési dokumentáció (pontok, vázlat, jegyzőkönyv)”, „Koordinátajegyzék (új és megszűnő pontok)…”, „Aranykorona-értékek (AK/ha)…”, „Érintett szomszédok (kiértesítéshez)…”, „Új határok méretezése”, „Ortogonális méretezés (a rajzolt alapvonalra)”, „Változás leírása (szövegesen)” |
 | E-ING | „Adatigénylés előkészítése…”, „E-ING megnyitása a böngészőben”, „Kapott adatszolgáltatás megnyitása (ZIP, ASICE vagy GML)…”, „Letöltések figyelése (új adatszolgáltatás)” (be/ki), „Igénylések naplója…” |
 | Eszközök | „Szöveges parancs…”, „Pontok vonallá (pontszámokból)…” |
 
@@ -223,7 +223,7 @@ töltve a terepi koordinátajegyzék), pontszám szerinti sorrendben, cm éless�
 csoportban, méter élességgel.
 
 Az **Ellenőrzés** fül: Ellenőriz (F9), Következő hiba, Import-összesítő; rajztípus (E-ING térkép, változási vázrajz,
-mérési vázlat); kimenet (vázrajz PDF, mérési vázlat, koordinátajegyzék, változási GML, DXF).
+mérési vázlat); kimenet (vázrajz PDF, mérési vázlat, beadási csomag, kitűzési dokumentáció, koordinátajegyzék, változási GML, DXF).
 
 Ha egy művelet nem végezhető el (pl. a címkoordináta nem esik földrészletre), a program megírja a problémát és a
 megoldást; a rajz ilyenkor nem változik.
@@ -470,6 +470,38 @@ változási állomány kell. A program menete (E-ING objektumok › Vezetékjog,
    a program szól, és nem bont.
 
 Ha csak egy adatszolgáltatásod van, a 2. lépés kimarad; a szétosztás ekkor a megnyitott állományra épül.
+
+### Beadási csomag
+
+Ellenőrzés › „Beadási csomag” (vagy Vázrajz › „Beadási csomag (minden beadandó egy mappába)…”). A program lefuttatja
+az ellenőrzést (hibánál megkérdezi, elkészítse-e munkapéldánynak), bekéri a vázrajz adatait (a céges adatokat, a
+munkaszámot, az iktatószámot, a mérési módszert és a műszert megjegyzi), és a GML mellé, a `<név>_beadas` mappába
+elkészíti:
+
+| Fájl | Tartalom |
+|---|---|
+| `<név>_valtozas.gml` | a változási állomány – csak ha van változás (nem változtató munkánál nem kell) |
+| `<név>_vazrajz.pdf` | változási vázrajz területkimutatással |
+| `<név>_meresi_vazlat.pdf`, `<név>_meresi_vazlat_dxf.zip` | mérési vázlat és DXF-je tömörítve |
+| `<név>_koordinatajegyzek.pdf` | alappontok, új és megszűnő részletpontok pontszám szerint, cm élességgel (mért pontszámmal); új címkoordináták méter élességgel |
+| `<név>_muszaki_leiras.pdf` | általános adatok, a változás (előtte–utána területek), felhasznált adatok és EOV, mérési módszer és műszer (ha megadtad), pontok, az ellenőrzés eredménye, keltezés és aláírás helye |
+
+A műszaki leírásba csak az állományból kiolvasott és a megadott adatok kerülnek; ami nincs megadva, az kimarad.
+A program ellenőrzi a fájlok méretét (az E-ING legfeljebb 25 MB-ot fogad); ha valami nagyobb, vagy valami nem
+készült el (pl. vázrajz földrészlet-változás nélkül), megírja a problémát és a megoldást.
+
+### Kitűzési dokumentáció
+
+Ellenőrzés › „Kitűzés” (vagy Vázrajz › „Kitűzési dokumentáció…”) – telekalakítás, határrendezés vagy kitűzés után,
+az új határpontokból, a GML mellé:
+
+- `<név>_kituzes_pontok.csv` – „Pontszám;Y;X;Kód”, a terepi kézivezérlőbe tölthető;
+- `<név>_kituzesi_vazlat.pdf` – a változás környéke kitűzési méretekkel (a változott földrészletek azon
+  határszakaszai, amelyeknek legalább egyik vége új pont); a méretek csak a vázlatra kerülnek, a rajzon nem maradnak;
+- `<név>_kituzesi_jegyzokonyv.pdf` – a kitűzött pontok (pontszám, Y, X) kitöltendő rovatokkal: a kitűzés helye és
+  ideje, az állandósítás módja, a jelenlévők (név, minőség, aláírás), észrevételek, a földmérő aláírása.
+
+Ha nincs új határpont, a program megírja, mi a teendő.
 
 ### Mérési vázlat egy kattintással
 

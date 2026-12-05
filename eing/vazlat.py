@@ -93,7 +93,7 @@ def kulso_pontok(a, mert, bb):
     return ki
 
 
-def fejlec(a, adatok=None):
+def fejlec(a, adatok=None, cimszo="MÉRÉSI VÁZLAT"):
     """(cím, alcím) a vázlat szövegmezőjébe."""
     ad = adatok or {}
     v = a.valtozasok()
@@ -102,7 +102,7 @@ def fejlec(a, adatok=None):
                   key=PO._szamkulcs)
     f0 = next(iter(a.tipusu("FOLDRESZLETEK")), None)
     tel = K.telepules_nev(f0.szam("TELEPULES_ID")) if f0 is not None and f0.szam("TELEPULES_ID") else ""
-    cim = "MÉRÉSI VÁZLAT" + (f" – {tel}" if tel else "") + (f", hrsz {', '.join(hrsz[:8])}" if hrsz else "") + \
+    cim = cimszo + (f" – {tel}" if tel else "") + (f", hrsz {', '.join(hrsz[:8])}" if hrsz else "") + \
         (" …" if len(hrsz) > 8 else "")
     reszek = []
     if ad.get("munkaszam"):
@@ -121,18 +121,22 @@ JELMAGYARAZAT = (("vonal_uj", "új határ, épület"), ("vonal_megszuno", "megsz
                  ("szoveg", "1001 (501): új pontszám (mért pontszám)"))
 
 
-def keszit(lap_obj, ut_pdf, adatok=None, mert=None, dxf=True):
+def keszit(lap_obj, ut_pdf, adatok=None, mert=None, dxf=True, cimszo="MÉRÉSI VÁZLAT", extra_ents=(),
+           jelmagyarazat=JELMAGYARAZAT):
     """A mérési vázlat PDF-je (és a zippelt DXF). A rajzlap rétegállapotát a végén visszaállítja.
+    extra_ents: ideiglenes rajzelemek (pl. kitűzési méretek) – csak a kimenetbe kerülnek, a rajzlapon nem maradnak.
     Vissza: {"pdf", "zip" (vagy None), "lap", "M"}."""
     from . import cad as C, cad_csere as CC, rajz_nyomtat as RN
     a = lap_obj.a
     rl = lap_obj.rl
     bb = terjedelem(a, mert)
     lap, m = lap_es_arany(bb)
-    cim, alcim = fejlec(a, adatok)
+    cim, alcim = fejlec(a, adatok, cimszo)
     feliratok = pont_feliratok(a, mert)
     kulso = kulso_pontok(a, mert, bb)
     mentett = {k: v.get() for k, v in rl.reteg.items()}
+    eredeti_ent = rl.ent
+    rl.ent = list(rl.ent) + list(extra_ents)
     try:
         for k, v in getattr(lap_obj, "RAJZTIPUS", {}).get("vazlat", {}).items():
             if k in rl.reteg:
@@ -140,8 +144,10 @@ def keszit(lap_obj, ut_pdf, adatok=None, mert=None, dxf=True):
         if "megszuno" in rl.reteg:                           # a vázlaton a megszűnő határ is látsszon
             rl.reteg["megszuno"].set(True)
         RN.nyomtat(lap_obj, ut_pdf, f"{lap} 1:{m}", cim, alcim, keret=bb, pont_felirat=feliratok,
-                   extra_pontok=kulso, jelmagyarazat=JELMAGYARAZAT)
+                   extra_pontok=kulso, jelmagyarazat=jelmagyarazat)
+        ents = list(rl.ent)
     finally:
+        rl.ent = eredeti_ent
         for k, v in mentett.items():
             rl.reteg[k].set(v)
     zip_ut = None
@@ -150,7 +156,7 @@ def keszit(lap_obj, ut_pdf, adatok=None, mert=None, dxf=True):
         nev = os.path.splitext(os.path.basename(ut_pdf))[0] + ".dxf"
         with tempfile.TemporaryDirectory() as tmp:
             d = os.path.join(tmp, nev)
-            ents = list(rl.ent) + [C.pont(g, n, "MERT_PONTOK") for n, g in kulso]
+            ents = ents + [C.pont(g, n, "MERT_PONTOK") for n, g in kulso]
             CC.dxf_export(a, d, ents=ents)
             with zipfile.ZipFile(zip_ut, "w", zipfile.ZIP_DEFLATED) as z:
                 z.write(d, nev)

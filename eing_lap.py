@@ -226,6 +226,8 @@ class EingLap(ttk.Frame):
                             None, ("Hibák magyarázata (szövegesen)", self.ai_hibak, None))),
             ("Vázrajz", (("Változási vázrajz és területkimutatás…", self.vazrajz, None),
                          ("Mérési vázlat (PDF + zippelt DXF)", self.meresi_vazlat, None),
+                         ("Beadási csomag (minden beadandó egy mappába)…", self.beadasi_csomag, None),
+                         ("Kitűzési dokumentáció (pontok, vázlat, jegyzőkönyv)", self.kituzesi_dok, None),
                          ("Koordinátajegyzék (új és megszűnő pontok)…", self.koord_jegyzek, None),
                          ("Aranykorona-értékek (AK/ha)…", self.ak_ablak, None),
                          ("Érintett szomszédok (kiértesítéshez)…", self.szomszedok_lista, None), None,
@@ -1514,7 +1516,8 @@ class EingLap(ttk.Frame):
          "ellenoriz": self.ellenoriz, "kovetkezo": self.kovetkezo_hiba, "import": self.import_osszesito,
          "vazrajz": self.vazrajz, "koord": self.koord_jegyzek, "ment": self.ment, "dxf": self.dxf_ki,
          "vazlat": self.meresi_vazlat, "vezetekjog": self.vezetekjog_ablak, "vj_attekinto": self.vj_attekinto,
-         "vj_szetoszt": self.vj_szetosztas, "mert_be": self.koord_be, "azonositas": self.azonositas_ablak, "atszamoz": self.atszamoz_ablak,
+         "vj_szetoszt": self.vj_szetosztas, "beadas": self.beadasi_csomag, "kituzes": self.kituzesi_dok,
+         "mert_be": self.koord_be, "azonositas": self.azonositas_ablak, "atszamoz": self.atszamoz_ablak,
          "pontkod": self.pontkod_ablak, "hatarok": self.hatarok_meretezese, "ortogonalis": self.ortogonalis_meretezes,
          "meretforma": self.meretforma_ablak, "felirat_auto": self.felirat_auto_valt}[k]()
 
@@ -2041,39 +2044,9 @@ class EingLap(ttk.Frame):
         if any(x.szint == "hiba" for x in h) and not messagebox.askyesno(
                 "Vázrajz", "Az ellenőrzés hibát talált. Elkészíted a vázrajzot így is (munkapéldánynak)?", parent=self):
             return
-        all_ = (self.app.allapot.setdefault("eing", {}) if self.app is not None and hasattr(self.app, "allapot") else {})
-        f0 = next(iter(self.a.tipusu("FOLDRESZLETEK")), None)
-        tel = EK.telepules_nev(f0.szam("TELEPULES_ID")) if f0 else ""
-        fek = EK.fekvesek().get(f0.szam("FEKVES"), "") if f0 else ""
-        vt = EV.TIPUSOK.get(self.sz.valtozastipus or "", self.tipus.get()).split(" (")[0]
-        import urlap
-        mezok = [("szoveg", "keszito", "Készítő (cég) neve", all_.get("keszito", "")),
-                 ("szoveg", "szekhely", "Székhelye", all_.get("szekhely", "")),
-                 ("szoveg", "keszito_szemely", "Földmérő neve", all_.get("keszito_szemely", "")),
-                 ("szoveg", "igazolvany", "Földmérő igazolvány száma", all_.get("igazolvany", "")),
-                 ("szoveg", "minosites", "Minősítési szám", all_.get("minosites", "")),
-                 ("szoveg", "minosegtanusito", "Minőségtanúsító (ha kell)", all_.get("minosegtanusito", "")),
-                 ("szoveg", "hely", "Készítés helye", all_.get("hely", "")),
-                 ("szoveg", "munkaszam", "Munkaszám", self._munkaadat().get("munkaszam", "")),
-                 ("szoveg", "iktatoszam", "Adatszolgáltatás iktatószáma", self._munkaadat().get("iktatoszam", "")),
-                 ("szoveg", "valtozas", "A változás jellege", vt),
-                 ("valaszt", "meretarany", "Méretarány", ["automatikus"] + [f"1:{m}" for m in EZ.MERETARANYOK])]
-        u = urlap.Urlap(self, "Változási vázrajz adatai", mezok,
-                          sugo="A vázrajz fejlécébe és lábrészébe kerülő adatok (8/2018. AM rendelet). A céges adatokat a "
-                               "program megjegyzi.")
-        if not u.eredmeny:
+        ad = self._vazrajz_adatok()
+        if ad is None:
             return
-        ad = dict(u.eredmeny)
-        for k in ("keszito", "szekhely", "keszito_szemely", "igazolvany", "minosites", "minosegtanusito", "hely"):
-            all_[k] = ad[k]
-        self._munkaadat(munkaszam=ad["munkaszam"], iktatoszam=ad["iktatoszam"])
-        if self.app is not None and hasattr(self.app, "_ment"):
-            self.app._ment()
-        ad.update(ak_tabla=self.ak_tabla(), telepules_nev=tel, fekves_nev=fek.lower(), hatarrendezes=self.sz.valtozastipus in ("hatarrendezes", "kituzes148"),
-                  termofold=any(o.tipus == "TERMOFOLD_MINOSEGI_OSZTALYOK" and o.szam("MIN_OSZT") != EK.NEM_ERTELMEZETT_MINOSEG
-                                for o in self.a.valtozasok()["uj"]),
-                  meretarany=None if ad["meretarany"] == "automatikus" else int(ad["meretarany"].split(":")[1]),
-                  datum=datetime.date.today().strftime("%Y. %m. %d."))
         alap = os.path.splitext(os.path.basename(self.ut))[0]
         ut = filedialog.asksaveasfilename(parent=self, title="Változási vázrajz mentése", defaultextension=".pdf",
                                           initialfile=f"{alap}_vazrajz.pdf", filetypes=[("PDF", "*.pdf")])
@@ -2091,6 +2064,119 @@ class EingLap(ttk.Frame):
             os.startfile(ut)
         except OSError:
             pass
+
+    def _vazrajz_adatok(self, cim="Változási vázrajz adatai", meres=False):
+        """A vázrajz (és a beadási csomag) fejlécadatai űrlapon; a céges adatokat, a munkaszámot és az iktatószámot
+        megjegyzi. meres: a műszaki leíráshoz a mérési módszer és a műszer is. Vissza: adatok dict vagy None."""
+        all_ = self._eing_all()
+        f0 = next(iter(self.a.tipusu("FOLDRESZLETEK")), None)
+        tel = EK.telepules_nev(f0.szam("TELEPULES_ID")) if f0 else ""
+        fek = EK.fekvesek().get(f0.szam("FEKVES"), "") if f0 else ""
+        vt = EV.TIPUS_NEV.get(self.sz.valtozastipus or "", self.tipus.get()).split(" (")[0]
+        import urlap
+        mezok = [("szoveg", "keszito", "Készítő (cég) neve", all_.get("keszito", "")),
+                 ("szoveg", "szekhely", "Székhelye", all_.get("szekhely", "")),
+                 ("szoveg", "keszito_szemely", "Földmérő neve", all_.get("keszito_szemely", "")),
+                 ("szoveg", "igazolvany", "Földmérő igazolvány száma", all_.get("igazolvany", "")),
+                 ("szoveg", "minosites", "Minősítési szám", all_.get("minosites", "")),
+                 ("szoveg", "minosegtanusito", "Minőségtanúsító (ha kell)", all_.get("minosegtanusito", "")),
+                 ("szoveg", "hely", "Készítés helye", all_.get("hely", "")),
+                 ("szoveg", "munkaszam", "Munkaszám", self._munkaadat().get("munkaszam", "")),
+                 ("szoveg", "iktatoszam", "Adatszolgáltatás iktatószáma", self._munkaadat().get("iktatoszam", "")),
+                 ("szoveg", "valtozas", "A változás jellege", vt),
+                 ("valaszt", "meretarany", "Méretarány", ["automatikus"] + [f"1:{m}" for m in EZ.MERETARANYOK])]
+        if meres:
+            mezok += [("szoveg", "meres_modszer", "Mérési módszer (műszaki leíráshoz)", all_.get("meres_modszer", "")),
+                      ("szoveg", "muszer", "Műszer (műszaki leíráshoz)", all_.get("muszer", ""))]
+        u = urlap.Urlap(self, cim, mezok,
+                          sugo="A vázrajz fejlécébe és lábrészébe kerülő adatok (8/2018. AM rendelet). A céges adatokat a "
+                               "program megjegyzi.")
+        if not u.eredmeny:
+            return None
+        ad = dict(u.eredmeny)
+        for k in ("keszito", "szekhely", "keszito_szemely", "igazolvany", "minosites", "minosegtanusito", "hely",
+                  "meres_modszer", "muszer"):
+            if k in ad:
+                all_[k] = ad[k]
+        self._munkaadat(munkaszam=ad["munkaszam"], iktatoszam=ad["iktatoszam"])
+        if self.app is not None and hasattr(self.app, "_ment"):
+            self.app._ment()
+        ad.update(ak_tabla=self.ak_tabla(), telepules_nev=tel, fekves_nev=fek.lower(), hatarrendezes=self.sz.valtozastipus in ("hatarrendezes", "kituzes148"),
+                  termofold=any(o.tipus == "TERMOFOLD_MINOSEGI_OSZTALYOK" and o.szam("MIN_OSZT") != EK.NEM_ERTELMEZETT_MINOSEG
+                                for o in self.a.valtozasok()["uj"]),
+                  meretarany=None if ad["meretarany"] == "automatikus" else int(ad["meretarany"].split(":")[1]),
+                  datum=datetime.date.today().strftime("%Y. %m. %d."))
+        return ad
+
+    # ================================================================ beadás, kitűzés
+    def beadasi_csomag(self, mappa=None, ad=None, megnyit=True):
+        """Beadási csomag egy mappába: változási GML, vázrajz, mérési vázlat (PDF + zippelt DXF), koordinátajegyzék,
+        műszaki leírás; méretellenőrzéssel."""
+        if not self._van():
+            return None
+        from eing import beadas as BE
+        h = self._ellenorzes()
+        self._hibalista(h)
+        nh = sum(1 for x in h if x.szint == "hiba")
+        nf = sum(1 for x in h if x.szint == "figyelmeztetes")
+        if nh and not messagebox.askyesno(
+                "Beadási csomag", f"Az ellenőrzés {nh} hibát talált (lásd az Ellenőrzés lapot). Ilyen állománnyal az "
+                "E-ING elutasítja a beadást. Elkészíted a csomagot így is (munkapéldánynak)?", parent=self):
+            return None
+        ad = ad or self._vazrajz_adatok("Beadási csomag adatai", meres=True)
+        if ad is None:
+            return None
+        alap = os.path.splitext(os.path.basename(self.ut))[0]
+        mappa = mappa or os.path.join(os.path.dirname(self.ut), f"{alap}_beadas")
+        ad = dict(ad, alapnev=alap)
+        try:
+            ki, megj, mb = BE.csomag(self, mappa, ad, self.kulso_pontok or None, (nh, nf))
+        except Exception as e:
+            messagebox.showerror("Beadási csomag", _LR.hibauzenet(e, "vazrajz"), parent=self)
+            return None
+        self._ellenorzott = self._mentve = self._valtozas_szam()
+        self._lepesek_frissit()
+        self._naplo(f"Beadási csomag ({mb:.1f} MB): {mappa}\n" + "".join(f"  {n}: {os.path.basename(u)}\n" for n, u in ki)
+                    + "".join(f"  ⚠ {m}\n" for m in megj))
+        self.rl.allapot(f"Beadási csomag kész: {len(ki)} fájl, {mb:.1f} MB – {mappa}"
+                        + (f" ({len(megj)} megjegyzés a naplóban)" if megj else ""))
+        if megj:
+            self._uzenet("A csomag elkészült, de figyelj: " + " ".join(megj),
+                         "Olvasd el a megjegyzéseket; ha valami hiányzik, pótold, és készítsd el újra a csomagot.",
+                         "Beadási csomag")
+        if megnyit:
+            try:
+                os.startfile(mappa)
+            except OSError:
+                pass
+        return ki, megj, mb
+
+    def kituzesi_dok(self, megnyit=True):
+        """Kitűzési dokumentáció a GML mellé: kitűzendő pontok (CSV), kitűzési vázlat méretekkel, jegyzőkönyv."""
+        if not self._van():
+            return None
+        from eing import beadas as BE
+        all_ = self._eing_all()
+        ad = {k: all_.get(k, "") for k in ("keszito", "keszito_szemely", "hely")}
+        ad.update(self._munkaadat())
+        ad["valtozas"] = EV.TIPUS_NEV.get(self.sz.valtozastipus or "", "").split(" (")[0]
+        try:
+            r = BE.kituzes(self, os.path.splitext(self.ut)[0], ad, self.kulso_pontok or None)
+        except ValueError as e:
+            self._vj_hiba(e, "Kitűzési dokumentáció")
+            return None
+        except Exception as e:
+            messagebox.showerror("Kitűzési dokumentáció", _LR.hibauzenet(e), parent=self)
+            return None
+        self._naplo(f"Kitűzési dokumentáció ({r['pontok']} pont, {r['meretek']} kitűzési méret, {r['lap']} 1:{r['M']}):\n"
+                    f"  {r['csv']}\n  {r['vazlat']}\n  {r['jegyzokonyv']}\n")
+        self.rl.allapot(f"Kitűzési dokumentáció kész: {r['pontok']} kitűzendő pont (CSV, vázlat, jegyzőkönyv).")
+        if megnyit:
+            try:
+                os.startfile(r["vazlat"])
+            except OSError:
+                pass
+        return r
 
     def _munkaadat(self, **uj):
         """Az állományhoz tartozó munkaszám és iktatószám (a vázrajz ablakából; a mérési vázlat is ezt használja)."""

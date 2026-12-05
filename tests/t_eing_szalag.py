@@ -63,7 +63,7 @@ for nev in ("osztas_ablak", "hrsz_ablak", "_kijelolt_adatai", "epulet_torol", "c
             "ellenoriz", "kovetkezo_hiba", "import_osszesito", "vazrajz", "koord_jegyzek", "ment", "dxf_ki",
             "tipus_valaszt", "rajztipus", "koord_be", "azonositas_ablak", "atszamoz_ablak", "pontkod_ablak",
             "hatarok_meretezese", "ortogonalis_meretezes", "meretforma_ablak", "felirat_auto_valt", "meresi_vazlat", "vezetekjog_ablak",
-            "vj_attekinto", "vj_szetosztas"):
+            "vj_attekinto", "vj_szetosztas", "beadasi_csomag", "kituzesi_dok"):
     eredeti[nev] = getattr(L, nev)
     setattr(L, nev, lambda *a, _n=nev: hivott.append(_n))
 ut = os.path.join(os.environ.get("TEMP", "."), "t_eing_szalag_minta.gml")
@@ -77,7 +77,7 @@ ell(set(hivott) >= {"osztas_ablak", "hrsz_ablak", "_kijelolt_adatai", "epulet_to
                     "ellenoriz", "kovetkezo_hiba", "import_osszesito", "vazrajz", "koord_jegyzek", "ment", "dxf_ki",
                     "tipus_valaszt", "rajztipus", "koord_be", "azonositas_ablak", "atszamoz_ablak", "pontkod_ablak",
                     "hatarok_meretezese", "ortogonalis_meretezes", "meretforma_ablak", "felirat_auto_valt", "meresi_vazlat", "vezetekjog_ablak",
-                    "vj_attekinto", "vj_szetosztas"}, "minden szalaggomb a saját műveletét indítja")
+                    "vj_attekinto", "vj_szetosztas", "beadasi_csomag", "kituzesi_dok"}, "minden szalaggomb a saját műveletét indítja")
 for nev, fn in eredeti.items():
     setattr(L, nev, fn)
 L.megnyit(ut)

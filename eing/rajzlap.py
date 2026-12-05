@@ -94,6 +94,10 @@ SZALAG_CSOPORTOK = (
                        ("@rt_vazlat", "Vázlat", "Rajztípus: mérési vázlat"))),
         ("Kimenet", (("@vazrajz", "Vázrajz PDF", "Változási vázrajz és területkimutatás"),
                      ("@vazlat", "Mérési vázlat", "Mérési vázlat egy kattintással: PDF és zippelt DXF a GML mellé"),
+                     ("@beadas", "Beadási csomag", "Minden beadandó egy mappába: GML, vázrajz, mérési vázlat (PDF + "
+                                                   "zippelt DXF), koordinátajegyzék, műszaki leírás"),
+                     ("@kituzes", "Kitűzés", "Kitűzési dokumentáció: kitűzendő pontok (CSV), vázlat méretekkel, "
+                                             "jegyzőkönyv"),
                      ("@koord", "Koord.jegyz.", "Koordinátajegyzék (új és megszűnő pontok)"),
                      ("@ment", "GML", "Változási GML mentése (Ctrl+S)"),
                      ("@dxf", "DXF", "DXF export (CAD-hez)"))))),

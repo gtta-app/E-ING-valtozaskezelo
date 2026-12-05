@@ -188,6 +188,9 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim="", keret=None, pont_fe
                 l.vonal([(x + 3.2, y + 0.8), (x + 4.8, y - 0.8)], 0.2, NARANCS)
             elif jel == "szoveg":
                 l.szoveg(x + 4, y - 0.8, "123", 5, igazit="kozep")
+            elif jel == "meret":
+                l.vonal([(x, y - 0.6), (x + 8, y - 0.6)], 0.18)
+                l.szoveg(x + 4, y - 0.1, "12.34", 5, igazit="kozep")
             l.szoveg(x + 11, y - 0.9, t, 6.5)
     # ---- északjel, léptékvonal, szövegmező
     ex, ey = rx1 - 10, ry1 - 18
