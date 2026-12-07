@@ -59,8 +59,8 @@ beállítások alapból megmaradnak, és egy későbbi telepítés visszaveszi �
 
 ## Beállítások
 
-- **Általános:** új változat keresése induláskor (naponta legfeljebb egyszer; kikapcsolható), „Frissítés keresése
-  most”, az adatmappa (beállítások, naplók) megnyitása, a program eltávolítása („Eltávolítás…”).
+- **Általános:** új változat keresése minden induláskor és futás közben 6 óránként (sikertelen keresés után egy óra
+  múlva újra; kikapcsolható), az utolsó keresés ideje és eredménye, „Frissítés keresése most”, az adatmappa (beállítások, naplók) megnyitása, a program eltávolítása („Eltávolítás…”).
 - **AI-kapcsolatok (nem kötelező):** helyi modell (a gépen fut, semmi nem megy ki) vagy saját API-kulcsos felhős
   modell. AI nélkül a program minden funkciója működik; az AI csak javaslatot ad, a geometria és minden irat
   determinisztikus számítás.

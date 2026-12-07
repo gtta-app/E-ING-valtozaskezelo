@@ -61,7 +61,8 @@ class App(tk.Tk):
         self._kesz = True
         self.protocol("WM_DELETE_WINDOW", self._bezar)
         self._sor_figyelo()
-        self.after(4000, lambda: self.frissites_keres(kezi=False))
+        self.after(4000, lambda: self.frissites_keres(kezi=False, indulas=True))
+        self.after(15 * 60 * 1000, self._frissites_idozito)
 
     # ---------------------------------------------------------------- felület
     def _felulet(self):
@@ -119,9 +120,10 @@ class App(tk.Tk):
         def auto_valt():
             fr["auto"] = bool(v_auto.get())
             self._ment()
-        ttk.Checkbutton(alt, text="Új változat keresése induláskor (naponta legfeljebb egyszer)", variable=v_auto,
+        ttk.Checkbutton(alt, text="Új változat keresése induláskor és futás közben 6 óránként", variable=v_auto,
                         command=auto_valt).pack(anchor="w")
-        allapot = ttk.Label(alt, style="Muted.TLabel", wraplength=T.P(460), justify="left")
+        import frissites as FR_
+        allapot = ttk.Label(alt, style="Muted.TLabel", wraplength=T.P(460), justify="left", text=FR_.leiras(fr))
         g = ttk.Frame(alt)
         g.pack(anchor="w", pady=(T.P(8), 0))
 
@@ -192,15 +194,20 @@ class App(tk.Tk):
         return True
 
     # ---------------------------------------------------------------- frissítés
-    def frissites_keres(self, kezi=True, kesz=None):
-        """Új változat keresése a háttérben. Induláskor csak akkor, ha be van kapcsolva, és naponta legfeljebb
-        egyszer; kérésre mindig. kesz(kiadás | None | kivétel): a fő szálon hívódik."""
+    def _frissites_idozito(self):
+        """Futás közben negyedóránként megnézi, esedékes-e a keresés (GYAKORISAG_ORA óránként)."""
+        self.frissites_keres(kezi=False)
+        self.after(15 * 60 * 1000, self._frissites_idozito)
+
+    def frissites_keres(self, kezi=True, kesz=None, indulas=False):
+        """Új változat keresése a háttérben. Automatikusan (ha be van kapcsolva) minden induláskor és futás közben
+        időnként; kérésre mindig. kesz(kiadás | None | kivétel): a fő szálon hívódik."""
         import frissites
         all_ = self.allapot.setdefault("frissites", {"auto": True})
-        ma = datetime.date.today().isoformat()
-        if not kezi and (not all_.get("auto", True) or all_.get("utolso") == ma or os.environ.get("EING_ALLAPOT")):
+        if not kezi and (os.environ.get("EING_ALLAPOT") or getattr(self, "_friss_fut", False)
+                         or not frissites.esedekes(all_, indulas=indulas)):
             return
-        all_["utolso"] = ma
+        self._friss_fut = True
 
         def munka():
             try:
@@ -210,7 +217,14 @@ class App(tk.Tk):
                 r = e if isinstance(e, OSError) else OSError(f"váratlan hiba: {e}")
 
             def vissza():
-                self._ment()
+                self._friss_fut = False
+                frissites.rogzit(all_, r)
+                if isinstance(r, Exception) and not kezi:
+                    frissites.naplo(HERE / "eing_app_hiba.log", f"az automatikus keresés nem sikerült: {r}")
+                try:
+                    self._ment()
+                except Exception as e:                  # a mentés hibája ne akadályozza az értesítést
+                    frissites.naplo(HERE / "eing_app_hiba.log", f"az állapot mentése nem sikerült: {e}")
                 if isinstance(r, dict):
                     self.frissites_jelez(r)
                 if kesz:
