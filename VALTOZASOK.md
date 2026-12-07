@@ -3,8 +3,8 @@
 ## 1.1.2 – 2026.12.07
 
 - **Frissítés-értesítés mindenkinek:** a program minden induláskor és futás közben 6 óránként keres (eddig naponta
-  egyszer, és hiba után aznap már nem); az új változat a modulok felső sávjában is látszik, nem csak a kezdőlapon
-  (aki csak egy modult használ, eddig nem látta); a Névjegy lapon az utolsó keresés ideje és eredménye.
+  egyszer, és hiba után aznap már nem; most hiba után egy óra múlva újra próbálja); a Beállítások › Általános lapon
+  látszik az utolsó keresés ideje és eredménye.
 
 ## 1.1.1 – 2026.12.05
 
